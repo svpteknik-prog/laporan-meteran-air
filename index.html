@@ -133,7 +133,7 @@
                                 <div class="scanner-laser"></div>
                                 <div class="px-3 py-1.5 rounded-lg bg-industrial-900 border border-water-400/50 flex items-center gap-2 text-[11px] font-bold text-water-300">
                                     <i data-lucide="cpu" class="w-4 h-4 animate-spin"></i>
-                                    <span id="ai-scan-status-title">GEMINI 3.5 FLASH-LITE...</span>
+                                    <span id="ai-scan-status-title">MEMINDAI VIA CLOUD AI...</span>
                                 </div>
                                 <div id="ai-retry-banner" class="hidden mt-2 px-2.5 py-1.5 rounded-lg bg-amber-950/95 border border-amber-500/60 text-amber-200 text-[10px] text-center"></div>
                             </div>
@@ -166,7 +166,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase text-slate-400">Stand Meter (Bilangan Bulat m³)</span>
                             <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-water-500/15 text-water-300 border border-water-500/30">
-                                gemini-3.5-flash-lite
+                                gemini-2.5-flash
                             </span>
                         </div>
 
@@ -293,10 +293,8 @@
     <script>
         const STORAGE_KEY_LOGS = 'yupi_water_meter_logs_v1';
         const STORAGE_KEY_TECH_BY_UNIT = 'yupi_water_meter_last_tech_by_unit';
-        const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
-        // Konfigurasi internal tim (tanpa tombol UI)
-        
+        // Endpoint Google Apps Script (API Key Gemini disimpan aman di Script Properties)
         const TEAM_GAS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzgSNOe2MInzUU2lFuGhNbF2hvLq_eMg0Bz9S8Kl0ZXsUvRNfJaIjDazOsjppoTS2a48g/exec';
 
         const TECHNICIANS_BY_UNIT = {
@@ -491,35 +489,6 @@
             document.getElementById('ocr-confidence-badge').classList.add('hidden');
         }
 
-        async function sleepWithCountdown(delayMs, statusCode, attempt, maxRetries, onTick) {
-            const end = Date.now() + delayMs;
-            while (Date.now() < end) {
-                if (onTick) onTick(Math.max(1, Math.ceil((end - Date.now()) / 1000)), statusCode, attempt, maxRetries);
-                await new Promise(r => setTimeout(r, 250));
-            }
-        }
-
-        async function fetchGeminiWithAutoRetry(url, options, maxRetries = 3, onRetry = null) {
-            const delays = [2000, 4000, 8000];
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const res = await fetch(url, options);
-                    if (res.ok) return await res.json();
-                    if ((res.status !== 429 && res.status !== 503) || attempt === maxRetries) {
-                        const errJson = await res.json().catch(() => ({}));
-                        throw new Error(`HTTP ${res.status}${errJson?.error?.message ? ': ' + errJson.error.message : ''}`);
-                    }
-                    await sleepWithCountdown((delays[attempt] || 8000) + Math.floor(Math.random() * 500), res.status, attempt + 1, maxRetries, onRetry);
-                } catch (err) {
-                    if (err instanceof TypeError && attempt < maxRetries) {
-                        await sleepWithCountdown(delays[attempt] || 4000, 'NETWORK', attempt + 1, maxRetries, onRetry);
-                        continue;
-                    }
-                    throw err;
-                }
-            }
-        }
-
         async function runGeminiMeterOCR() {
             if (!currentBase64Image) return showToast('Pilih foto meteran terlebih dahulu.', 'warning');
             const overlay = document.getElementById('ai-scanning-overlay');
@@ -527,33 +496,27 @@
             const title = document.getElementById('ai-scan-status-title');
             overlay.classList.remove('hidden');
             retryBanner.classList.add('hidden');
-            title.textContent = 'GEMINI 3.5 FLASH-LITE...';
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(TEAM_GEMINI_API_KEY)}`;
-            const prompt = 'Baca meteran air ini. Ambil HANYA deretan angka hitam (m3 bulat). ABAIKAN angka merah, desimal, atau jarum liter di belakang. Kembalikan JSON: {"blackDigits": 1234, "notes": "singkat"}';
+            title.textContent = 'MEMINDAI VIA CLOUD AI...';
 
             try {
-                const result = await fetchGeminiWithAutoRetry(url, {
+                const res = await fetch(TEAM_GAS_WEBHOOK_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
-                        contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: currentBase64Image } }] }],
-                        generationConfig: {
-                            responseMimeType: 'application/json',
-                            responseSchema: {
-                                type: 'OBJECT',
-                                properties: { blackDigits: { type: 'INTEGER' }, notes: { type: 'STRING' } },
-                                required: ['blackDigits', 'notes']
-                            }
-                        }
+                        action: 'ocr',
+                        imageBase64: currentBase64Image,
+                        mimeType: 'image/jpeg'
                     })
-                }, 3, (sec, code, att, max) => {
-                    retryBanner.classList.remove('hidden');
-                    retryBanner.textContent = `Retry ${code} (${att}/${max}) dalam ${sec}d...`;
                 });
 
-                const parsed = JSON.parse(result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-                const val = parseInt(parsed.blackDigits, 10);
+                const gasJson = await res.json();
+                if (gasJson.status !== 'success') {
+                    throw new Error(gasJson.message || 'Gagal memproses OCR di server');
+                }
+
+                const rawText = gasJson.result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+                const parsed = JSON.parse(rawText);
+                const val = parseInt(parsed.blackDigits ?? parsed.reading, 10);
                 if (isNaN(val)) return showToast('Angka hitam tidak terbaca, isi manual.', 'error');
 
                 document.getElementById('curr-reading').value = val;
@@ -565,6 +528,7 @@
                 currentAiNotes = parsed.notes || '';
                 showToast(`Terbaca: ${val} m³`, 'success');
             } catch (err) {
+                console.error('OCR Error:', err);
                 showToast(`OCR gagal: ${err.message}`, 'error');
             } finally {
                 overlay.classList.add('hidden');
