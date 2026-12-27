@@ -286,7 +286,7 @@
                                 <div class="scanner-laser"></div>
                                 <div class="px-4 py-2.5 rounded-xl bg-industrial-900/95 border border-water-400/50 flex items-center gap-2.5 shadow-xl">
                                     <i data-lucide="cpu" class="w-5 h-5 text-water-400 animate-spin shrink-0"></i>
-                                    <span id="ai-scan-status-title" class="text-xs font-bold tracking-wide text-water-300">GEMINI 2.5 FLASH MEMBACA...</span>
+                                    <span id="ai-scan-status-title" class="text-xs font-bold tracking-wide text-water-300">GEMINI 3.5 FLASH-LITE MEMBACA...</span>
                                 </div>
                                 <!-- Indikator Retry Rate Limit Real-Time -->
                                 <div id="ai-retry-banner" class="hidden mt-3 max-w-[270px] px-3 py-2 rounded-xl bg-amber-950/95 border border-amber-500/60 text-amber-200 text-[11px] font-medium text-center shadow-lg leading-snug">
@@ -327,7 +327,7 @@
                             <div class="flex items-center gap-1.5">
                                 <span id="active-ai-model-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-water-500/15 text-water-300 border border-water-500/30 flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-water-400"></span>
-                                    gemini-2.5-flash
+                                    gemini-3.5-flash-lite
                                 </span>
                                 <span id="ocr-confidence-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                                     AI Terdeteksi
@@ -626,7 +626,7 @@
 
             <div class="space-y-3 text-xs">
                 <div class="space-y-1.5">
-                    <label class="block font-semibold text-slate-300">Gemini API Key (Model: gemini-2.5-flash)</label>
+                    <label class="block font-semibold text-slate-300">Gemini API Key (Model: gemini-3.5-flash-lite)</label>
                     <input type="password" id="custom-api-key" placeholder="AIzaSy... (Disimpan aman di browser lokal)" class="w-full bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 font-mono outline-none focus:border-water-400">
                     <p class="text-[11px] text-slate-400">Dapatkan API key gratis di Google AI Studio. Key hanya tersimpan di <code>localStorage</code> perangkat Anda.</p>
                 </div>
@@ -641,7 +641,7 @@
                 <div class="pt-1 flex flex-wrap gap-2">
                     <button type="button" onclick="testGeminiConnection()" id="test-api-btn" class="flex-1 py-2 px-3 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 font-bold flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
-                        <span>Tes Koneksi Gemini 2.5</span>
+                        <span>Tes Koneksi Gemini 3.5</span>
                     </button>
                     <button type="button" onclick="simulateRateLimitRetry()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="timer-reset" class="w-3.5 h-3.5"></i>
@@ -684,7 +684,7 @@
                         <span>Salin Code.gs</span>
                     </button>
                     <pre id="gas-code-block" class="bg-industrial-950 border border-slate-800 rounded-xl p-3.5 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">// ============================================================================
-// GOOGLE APPS SCRIPT (Code.gs) - WATER METER AI OCR (GEMINI 2.5 FLASH)
+// GOOGLE APPS SCRIPT (Code.gs) - WATER METER AI OCR (GEMINI 3.5 FLASH-LITE)
 // Teknik Proses PT. Yupi Indo Jelly Gum Tbk. (Gunung Putri)
 // Fitur: Otomatis membuat Sheet Log & Ringkasan, Menerima POST & GET Sinkronisasi
 // ============================================================================
@@ -860,7 +860,7 @@ function doGet(e) {
         const STORAGE_KEY_LOGS = 'yupi_water_meter_logs_v1';
         const STORAGE_KEY_TECH = 'yupi_water_meter_last_tech';
         const STORAGE_KEY_SETTINGS = 'yupi_water_meter_settings';
-        const GEMINI_MODEL = 'gemini-2.5-flash';
+        const GEMINI_MODEL = 'gemini-3.5-flash-lite';
         const PRESET_TECHNICIANS = ['Fajar Muslim', 'Tri Supriyono', 'Anen Satya', 'Yunus Rivai'];
 
         let meterLogs = [];
@@ -1177,7 +1177,7 @@ function doGet(e) {
         }
 
         // =========================================================================
-        // 6. GEMINI 2.5 FLASH VISION OCR ENGINE (EXPONENTIAL BACKOFF + RETRY UI)
+        // 6. GEMINI 3.5 FLASH-LITE VISION OCR ENGINE (EXPONENTIAL BACKOFF + RETRY UI)
         // =========================================================================
         function parseRetryAfterMs(response) {
             const retryAfter = response.headers?.get('Retry-After');
@@ -1261,7 +1261,7 @@ function doGet(e) {
             overlay.classList.remove('hidden');
             retryBanner.classList.add('hidden');
             retryBanner.textContent = '';
-            statusTitle.textContent = 'GEMINI 2.5 FLASH MEMBACA...';
+            statusTitle.textContent = 'GEMINI 3.5 FLASH-LITE MEMBACA...';
 
             const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
             const activeApiKey = settings.apiKey ? settings.apiKey.trim() : envApiKey;
@@ -1356,7 +1356,7 @@ Tugas Anda:
                 breakdownBox.classList.remove('hidden');
 
                 currentAiNotes = `${parsed.integerDigits}.${parsed.decimalDigits} (${parsed.notes})`;
-                showToast(`Gemini 2.5 Flash membaca: ${parsed.combinedReadingM3} m³`, 'success');
+                showToast(`Gemini 3.5 Flash-Lite membaca: ${parsed.combinedReadingM3} m³`, 'success');
 
             } catch (error) {
                 console.error('OCR Error:', error);
