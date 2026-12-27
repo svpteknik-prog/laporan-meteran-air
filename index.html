@@ -4,15 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Water Meter OCR - Teknik Proses PT. Yupi Indo Jelly Gum Tbk.</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js CDN untuk Grafik Analitik Pemakaian Air -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -23,2063 +18,352 @@
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
-                        industrial: {
-                            950: '#070D19',
-                            900: '#0E172A',
-                            800: '#16233E',
-                            700: '#1E2F52',
-                        },
-                        water: {
-                            400: '#38BDF8',
-                            500: '#0EA5E9',
-                            600: '#0284C7',
-                        }
+                        industrial: { 950: '#070D19', 900: '#0E172A', 800: '#16233E' },
+                        water: { 400: '#38BDF8', 500: '#0EA5E9', 600: '#0284C7' }
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Background diagonal watermark samar "Teknik Proses PT.Yupi Indo Jelly Gum Tbk." */
         .yupi-watermark-layer {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 0;
-            opacity: 0.045;
+            opacity: 0.04;
             background-repeat: repeat;
             background-size: 360px 240px;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240'%3E%3Cg transform='rotate(-22 180 120)' fill='%2338BDF8' font-family='Inter, sans-serif' font-weight='800' text-anchor='middle'%3E%3Ctext x='180' y='110' font-size='15' letter-spacing='1'%3ETeknik Proses%3C/text%3E%3Ctext x='180' y='132' font-size='13' letter-spacing='0.5'%3EPT.Yupi Indo Jelly Gum Tbk.%3C/text%3E%3C/g%3E%3C/svg%3E");
         }
-
-        /* Animasi garis laser scanner AI saat memproses foto meteran */
         @keyframes scanLine {
-            0% { top: 5%; opacity: 0.2; }
-            50% { top: 92%; opacity: 1; }
-            100% { top: 5%; opacity: 0.2; }
+            0% { top: 6%; opacity: 0.25; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 6%; opacity: 0.25; }
         }
         .scanner-laser {
             position: absolute;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #38BDF8, #FFFFFF, #38BDF8, transparent);
-            box-shadow: 0 0 15px #38BDF8, 0 0 30px #0EA5E9;
-            animation: scanLine 1.8s ease-in-out infinite;
+            left: 0; right: 0; height: 2.5px;
+            background: linear-gradient(90deg, transparent, #38BDF8, #fff, #38BDF8, transparent);
+            box-shadow: 0 0 14px #38BDF8;
+            animation: scanLine 1.7s ease-in-out infinite;
         }
-
-        /* Styling custom scrollbar industrial */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #070D19;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1E2F52;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #0EA5E9;
-        }
-
         .industrial-card {
-            background: rgba(14, 23, 42, 0.88);
-            backdrop-filter: blur(12px);
+            background: rgba(14, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
             border: 1px solid rgba(56, 189, 248, 0.16);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
         }
     </style>
 </head>
 <body class="bg-industrial-950 text-slate-100 font-sans min-h-screen flex flex-col relative selection:bg-water-500 selection:text-white">
-
-    <!-- Diagonal Watermark Layer -->
     <div class="yupi-watermark-layer" aria-hidden="true"></div>
 
-    <!-- Top Navigation Header -->
-    <header class="sticky top-0 z-30 bg-industrial-900/95 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
-        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-water-500 to-blue-700 flex items-center justify-center shadow-lg shadow-water-500/20 shrink-0">
-                    <i data-lucide="droplets" class="w-6 h-6 text-white"></i>
+    <!-- Header Ramping & Dinamis -->
+    <header class="sticky top-0 z-30 bg-industrial-900/95 backdrop-blur border-b border-slate-800/80">
+        <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-water-500 to-blue-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="droplets" class="w-5 h-5 text-white"></i>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                            SMART WATER METER <span class="text-water-400">AI</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                            WATER METER <span class="text-water-400">OCR</span>
                         </h1>
-                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-water-500/15 text-water-400 border border-water-500/30">
+                        <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-water-500/15 text-water-300 border border-water-500/30">
                             Gunung Putri
                         </span>
                     </div>
-                    <p class="text-[11px] sm:text-xs font-medium text-slate-400">
-                        Teknik Proses • <span class="text-slate-200 font-semibold">PT. Yupi Indo Jelly Gum Tbk.</span>
-                    </p>
+                    <p class="text-[11px] text-slate-400 truncate">Teknik Proses • PT. Yupi Indo Jelly Gum Tbk.</p>
                 </div>
             </div>
 
-            <!-- Connection Status & Action Buttons in Header -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Indikator Koneksi Google Sheets -->
-                <div id="cloud-status-badge" onclick="openModal('settings-modal')" title="Klik untuk mengatur URL Web App Google Sheets" class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition hover:bg-amber-500/20">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openModal('settings-modal')" id="cloud-status-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition">
                     <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="cloud-status-text" class="hidden md:inline">Offline Local Mode</span>
-                    <span id="cloud-status-text-short" class="md:hidden">Local</span>
-                </div>
-
-                <button onclick="syncFromGoogleSheets(true)" id="header-sync-btn" title="Tarik Data Terbaru dari Google Sheets" class="p-2.5 rounded-xl bg-industrial-800 hover:bg-industrial-700 text-water-400 border border-slate-700/70 transition active:scale-95">
-                    <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span id="cloud-status-text">Local</span>
                 </button>
-
-                <button onclick="openModal('settings-modal')" title="Pengaturan API Key & Google Sheets URL" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-industrial-800 hover:bg-industrial-700 text-slate-200 hover:text-water-400 border border-slate-700/70 text-xs font-semibold transition active:scale-95">
+                <button type="button" onclick="syncFromGoogleSheets(true)" title="Sinkronkan Cloud" class="p-2 rounded-lg bg-industrial-800 hover:bg-slate-700 text-water-400 border border-slate-700/70 transition">
+                    <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openModal('settings-modal')" title="Pengaturan API" class="p-2 rounded-lg bg-industrial-800 hover:bg-slate-700 text-slate-200 border border-slate-700/70 transition">
                     <i data-lucide="settings" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Pengaturan API</span>
                 </button>
-
-                <button onclick="openModal('gas-modal')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition active:scale-95">
+                <button type="button" onclick="openModal('gas-modal')" title="Code.gs" class="p-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
                     <i data-lucide="file-code-2" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Code.gs</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6 relative z-10">
-
-        <!-- Navigasi Tab Utama (Pencatatan AI OCR vs Grafik & Analisis) -->
-        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-industrial-900/90 border border-slate-800 shadow-inner">
-            <button type="button" id="tab-btn-input" onclick="switchMainTab('input')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-water-500 text-industrial-950 font-extrabold text-xs sm:text-sm shadow-md transition">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span>Input & Scan AI OCR</span>
-            </button>
-            <button type="button" id="tab-btn-analytics" onclick="switchMainTab('analytics')" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition">
-                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                <span>Grafik & Analisis Air</span>
-            </button>
-        </div>
-
-        <!-- PANEL A: INPUT PENCATATAN METERAN AIR -->
-        <div id="panel-input" class="space-y-6">
-        <section class="industrial-card rounded-2xl p-4 sm:p-6">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-5">
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 py-4 space-y-4 relative z-10">
+        <!-- Form Scan & Input Ringkas -->
+        <section class="industrial-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-6 rounded-full bg-water-400"></span>
-                    <h2 class="text-base sm:text-lg font-bold text-white">Input Pencatatan Meteran Air</h2>
+                    <span class="w-1.5 h-5 rounded-full bg-water-400"></span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">Scan & Input Meteran (Angka Hitam m³)</h2>
                 </div>
-                <span id="live-clock" class="text-xs font-mono text-water-400 bg-industrial-950 px-2.5 py-1 rounded-lg border border-slate-800">
-                    --:--:--
-                </span>
+                <span id="live-clock" class="text-[11px] font-mono text-water-400 bg-industrial-950 px-2 py-0.5 rounded border border-slate-800">--:--:--</span>
             </div>
 
-            <form id="meter-form" class="space-y-5" onsubmit="handleSaveRecord(event)">
-                <!-- Row 1: Lokasi, Tanggal, Shift, Nama Teknisi -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Lokasi / Titik Meteran -->
-                    <div class="space-y-1.5">
-                        <label for="location-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Unit Kitchen <span class="text-rose-400">*</span>
-                        </label>
-                        <div class="relative">
-                            <select id="location-select" onchange="handleLocationChange()" class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 focus:ring-2 focus:ring-water-400/20 rounded-xl px-3.5 py-3 text-sm text-white font-medium outline-none transition appearance-none">
-                                <option value="Kitchen 1">Kitchen 1</option>
-                                <option value="Kitchen 2">Kitchen 2</option>
-                                <option value="Kitchen 3">Kitchen 3</option>
-                                <option value="Kitchen 4">Kitchen 4</option>
-                                <option value="Kitchen 5">Kitchen 5</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <!-- Tanggal Pencatatan -->
-                    <div class="space-y-1.5">
-                        <label for="record-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Tanggal <span class="text-rose-400">*</span>
-                        </label>
-                        <input type="date" id="record-date" required class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 focus:ring-2 focus:ring-water-400/20 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono outline-none transition">
-                    </div>
-
-                    <!-- Shift Kerja -->
-                    <div class="space-y-1.5">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Shift Kerja <span class="text-rose-400">*</span>
-                        </label>
-                        <div class="grid grid-cols-3 gap-1.5">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="shift" value="Shift 1" class="peer sr-only" checked>
-                                <div class="text-center py-3 px-1.5 rounded-xl bg-industrial-950 border border-slate-700/80 text-xs font-semibold text-slate-400 peer-checked:bg-water-500/20 peer-checked:border-water-400 peer-checked:text-water-300 transition">
-                                    Shift 1
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="shift" value="Shift 2" class="peer sr-only">
-                                <div class="text-center py-3 px-1.5 rounded-xl bg-industrial-950 border border-slate-700/80 text-xs font-semibold text-slate-400 peer-checked:bg-water-500/20 peer-checked:border-water-400 peer-checked:text-water-300 transition">
-                                    Shift 2
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="shift" value="Shift 3" class="peer sr-only">
-                                <div class="text-center py-3 px-1.5 rounded-xl bg-industrial-950 border border-slate-700/80 text-xs font-semibold text-slate-400 peer-checked:bg-water-500/20 peer-checked:border-water-400 peer-checked:text-water-300 transition">
-                                    Shift 3
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Nama Teknisi -->
-                    <div class="space-y-1.5">
-                        <label for="technician-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                            Nama Teknisi <span class="text-rose-400">*</span>
-                        </label>
-                        <div class="relative">
-                            <i data-lucide="user-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <select id="technician-select" onchange="handleTechnicianSelectChange()" class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 focus:ring-2 focus:ring-water-400/20 rounded-xl pl-10 pr-8 py-3 text-sm text-white font-medium outline-none transition appearance-none">
-                                <option value="Fajar Muslim">Fajar Muslim</option>
-                                <option value="Tri Supriyono">Tri Supriyono</option>
-                                <option value="Anen Satya">Anen Satya</option>
-                                <option value="Yunus Rivai">Yunus Rivai</option>
-                                <option value="__MANUAL__">+ Input Manual Teknisi</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                        <input type="text" id="technician-manual-input" placeholder="Ketik nama teknisi..." class="hidden w-full mt-1.5 bg-industrial-950 border border-water-500/50 focus:border-water-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition">
-                    </div>
-                </div>
-
-                <!-- Row 2: Camera Capture & AI OCR Panel -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
-                    
-                    <!-- Left Column: Camera / Image Capture Box (5 cols) -->
-                    <div class="lg:col-span-5 flex flex-col gap-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                1. Foto Stand Meteran Air
-                            </span>
-                            <button type="button" id="retake-btn" onclick="resetCameraPreview()" class="hidden text-xs text-rose-400 hover:text-rose-300 font-medium flex items-center gap-1">
-                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Hapus Foto
-                            </button>
-                        </div>
-
-                        <!-- Preview Frame -->
-                        <div id="photo-dropzone" class="relative w-full aspect-[4/3] rounded-2xl bg-industrial-950 border-2 border-dashed border-slate-700 hover:border-water-400/70 transition overflow-hidden flex flex-col items-center justify-center p-4 text-center group">
-                            
-                            <!-- Placeholder State -->
-                            <div id="photo-placeholder" class="space-y-2.5 flex flex-col items-center">
-                                <div class="w-14 h-14 rounded-2xl bg-water-500/10 border border-water-500/25 flex items-center justify-center text-water-400 group-hover:scale-105 transition">
-                                    <i data-lucide="scan-line" class="w-7 h-7"></i>
-                                </div>
-                                <div>
-                                    <p class="text-sm font-semibold text-slate-200">Ambil Foto Dial Meteran</p>
-                                    <p class="text-xs text-slate-400 mt-0.5 max-w-[230px]">
-                                        Pastikan angka hitam (m³) & merah terlihat jelas tanpa pantulan cahaya
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Image Preview -->
-                            <img id="meter-preview-img" src="" alt="Preview Meteran Air" class="hidden absolute inset-0 w-full h-full object-contain bg-black/90">
-
-                            <!-- AI Scanning Overlay Animation -->
-                            <div id="ai-scanning-overlay" class="hidden absolute inset-0 bg-industrial-950/85 backdrop-blur-[3px] flex flex-col items-center justify-center p-4 z-20">
-                                <div class="scanner-laser"></div>
-                                <div class="px-4 py-2.5 rounded-xl bg-industrial-900/95 border border-water-400/50 flex items-center gap-2.5 shadow-xl">
-                                    <i data-lucide="cpu" class="w-5 h-5 text-water-400 animate-spin shrink-0"></i>
-                                    <span id="ai-scan-status-title" class="text-xs font-bold tracking-wide text-water-300">GEMINI 3.5 FLASH-LITE MEMBACA...</span>
-                                </div>
-                                <!-- Indikator Retry Rate Limit Real-Time -->
-                                <div id="ai-retry-banner" class="hidden mt-3 max-w-[270px] px-3 py-2 rounded-xl bg-amber-950/95 border border-amber-500/60 text-amber-200 text-[11px] font-medium text-center shadow-lg leading-snug">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Camera & Gallery Action Buttons -->
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <!-- Rear Camera Trigger -->
-                            <label for="camera-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-gradient-to-r from-water-600 to-blue-600 hover:from-water-500 hover:to-blue-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-water-500/20 transition active:scale-95">
-                                <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-                                <span>Ambil Foto Kamera</span>
-                                <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)">
-                            </label>
-
-                            <!-- File Gallery Trigger -->
-                            <label for="gallery-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-industrial-800 hover:bg-industrial-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition active:scale-95">
-                                <i data-lucide="image-plus" class="w-4 h-4 text-water-400 shrink-0"></i>
-                                <span>Pilih dari Galeri</span>
-                                <input type="file" id="gallery-input" accept="image/*" class="hidden" onchange="handleImageSelected(event)">
-                            </label>
-                        </div>
-
-                        <!-- Manual Re-Scan Trigger -->
-                        <button type="button" id="rescan-ai-btn" onclick="runGeminiMeterOCR()" class="hidden w-full py-2.5 px-4 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/40 text-xs font-bold flex items-center justify-center gap-2 transition">
-                            <i data-lucide="sparkles" class="w-4 h-4"></i>
-                            <span>Pindai Ulang Angka dengan AI</span>
-                        </button>
-                    </div>
-
-                    <!-- Right Column: OCR Output & Calculation Fields (7 cols) -->
-                    <div class="lg:col-span-7 flex flex-col justify-between bg-industrial-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800/90 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                2. Hasil Pembacaan AI & Kalkulasi
-                            </span>
-                            <div class="flex items-center gap-1.5">
-                                <span id="active-ai-model-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-water-500/15 text-water-300 border border-water-500/30 flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-water-400"></span>
-                                    gemini-3.5-flash-lite
-                                </span>
-                                <span id="ocr-confidence-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                    AI Terdeteksi
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- AI Notes / Digit Breakdown -->
-                        <div id="ai-breakdown-box" class="hidden rounded-xl bg-industrial-900/90 border border-slate-800 p-3 text-xs space-y-1">
-                            <div class="flex items-center justify-between text-slate-400">
-                                <span>Detail Pembacaan AI Vision:</span>
-                                <span id="ai-raw-digits" class="font-mono font-bold text-water-400">-</span>
-                            </div>
-                            <p id="ai-notes-text" class="text-slate-300 italic text-[11px]"></p>
-                        </div>
-
-                        <!-- Numeric Inputs Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Meter Awal / Sebelumnya -->
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <label for="prev-reading" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                        Stand Awal (m³)
-                                    </label>
-                                    <span id="prev-source-tag" class="text-[10px] text-water-400 font-medium">Auto / Manual</span>
-                                </div>
-                                <input type="number" step="0.001" id="prev-reading" placeholder="0.000" oninput="calculateUsage()" class="w-full bg-industrial-900 border border-slate-700 focus:border-water-400 rounded-xl px-3.5 py-3 font-mono text-lg font-bold text-slate-200 outline-none transition">
-                            </div>
-
-                            <!-- Meter Akhir (Hasil AI OCR - Editable) -->
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between">
-                                    <label for="curr-reading" class="text-xs font-semibold uppercase tracking-wider text-water-400">
-                                        Stand Akhir (m³) <span class="text-rose-400">*</span>
-                                    </label>
-                                    <span class="text-[10px] text-slate-400">Hasil AI / Edit</span>
-                                </div>
-                                <input type="number" step="0.001" id="curr-reading" required placeholder="0.000" oninput="calculateUsage()" class="w-full bg-industrial-900 border-2 border-water-500/50 focus:border-water-400 focus:ring-2 focus:ring-water-400/20 rounded-xl px-3.5 py-2.5 font-mono text-xl font-extrabold text-white outline-none transition">
-                            </div>
-                        </div>
-
-                        <!-- Calculated Consumption Highlight Box -->
-                        <div class="rounded-xl p-3.5 bg-gradient-to-r from-industrial-900 via-water-950/40 to-industrial-900 border border-water-500/30 flex items-center justify-between">
-                            <div>
-                                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Total Pemakaian Air (m³)
-                                </span>
-                                <span id="usage-warning" class="text-[11px] text-slate-500">
-                                    Stand Akhir − Stand Awal
-                                </span>
-                            </div>
-                            <div class="text-right">
-                                <span id="usage-display" class="font-mono text-2xl sm:text-3xl font-extrabold text-water-400">
-                                    0.000
-                                </span>
-                                <span class="text-xs font-bold text-slate-400 ml-1">m³</span>
-                            </div>
-                        </div>
-
-                        <!-- Keterangan / Catatan Lapangan -->
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label for="field-notes" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                    Keterangan / Catatan Lapangan
-                                </label>
-                                <div class="flex gap-1">
-                                    <button type="button" onclick="setQuickNote('Normal')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 transition">Normal</button>
-                                    <button type="button" onclick="setQuickNote('Flushing Pipa')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 transition">Flushing</button>
-                                    <button type="button" onclick="setQuickNote('Seal/Kran Rembes')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 transition">Rembes</button>
-                                </div>
-                            </div>
-                            <input type="text" id="field-notes" placeholder="Contoh: Normal, flushing, seal bocor, penggantian meteran..." class="w-full bg-industrial-900 border border-slate-700/80 focus:border-water-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none transition">
-                        </div>
-
-                        <!-- Submit Button -->
-                        <button type="submit" id="save-submit-btn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-water-500 to-cyan-500 hover:from-water-400 hover:to-cyan-400 text-industrial-950 font-extrabold text-sm sm:text-base shadow-lg shadow-water-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
-                            <i data-lucide="cloud-upload" class="w-5 h-5"></i>
-                            <span>SIMPAN KE GOOGLE SHEETS</span>
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </section>
-        </div>
-
-        <!-- PANEL B: GRAFIK & ANALISIS PEMAKAIAN AIR (Chart.js) -->
-        <div id="panel-analytics" class="hidden space-y-6">
-            <section class="industrial-card rounded-2xl p-4 sm:p-6 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <form id="meter-form" class="space-y-4" onsubmit="handleSaveRecord(event)">
+                <!-- Baris Meta: Unit, Tanggal, Teknisi -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-6 rounded-full bg-emerald-400"></span>
-                            <h2 class="text-base sm:text-lg font-bold text-white">Analitik Pemakaian Air Utilitas</h2>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-0.5">Visualisasi tren konsumsi air harian & perbandingan antar unit Kitchen 1 – 5</p>
-                    </div>
-
-                    <!-- Filter Grafik: Bulan & Unit -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="month" id="chart-month-filter" onchange="updateAnalyticsCharts()" class="bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono font-semibold text-slate-200 outline-none focus:border-water-400">
-                        <select id="chart-unit-filter" onchange="updateAnalyticsCharts()" class="bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus:border-water-400">
-                            <option value="ALL">Semua Kitchen (1-5)</option>
+                        <label for="location-select" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Unit Kitchen</label>
+                        <select id="location-select" onchange="autofillPreviousReading()" class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 rounded-xl px-3 py-2.5 text-sm text-white font-medium outline-none">
                             <option value="Kitchen 1">Kitchen 1</option>
                             <option value="Kitchen 2">Kitchen 2</option>
                             <option value="Kitchen 3">Kitchen 3</option>
                             <option value="Kitchen 4">Kitchen 4</option>
                             <option value="Kitchen 5">Kitchen 5</option>
                         </select>
-                        <button type="button" onclick="syncFromGoogleSheets(true)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 text-xs font-bold transition">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                            <span>Muat Data Cloud</span>
+                    </div>
+                    <div>
+                        <label for="record-date" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Tanggal</label>
+                        <input type="date" id="record-date" required class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 rounded-xl px-3 py-2.5 text-sm text-white font-mono outline-none">
+                    </div>
+                    <div>
+                        <label for="technician-select" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Teknisi</label>
+                        <select id="technician-select" onchange="handleTechnicianSelectChange()" class="w-full bg-industrial-950 border border-slate-700/80 focus:border-water-400 rounded-xl px-3 py-2.5 text-sm text-white font-medium outline-none">
+                            <option value="Fajar Muslim">Fajar Muslim</option>
+                            <option value="Tri Supriyono">Tri Supriyono</option>
+                            <option value="Anen Satya">Anen Satya</option>
+                            <option value="Yunus Rivai">Yunus Rivai</option>
+                            <option value="__MANUAL__">+ Input Manual</option>
+                        </select>
+                        <input type="text" id="technician-manual-input" placeholder="Nama teknisi..." class="hidden mt-1.5 w-full bg-industrial-950 border border-water-500/50 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <!-- Grid Foto + Hasil Angka Hitam -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-5 space-y-2.5">
+                        <div class="relative w-full aspect-[4/3] rounded-xl bg-industrial-950 border-2 border-dashed border-slate-700 overflow-hidden flex flex-col items-center justify-center p-3 text-center">
+                            <div id="photo-placeholder" class="space-y-1.5 flex flex-col items-center">
+                                <i data-lucide="scan-line" class="w-7 h-7 text-water-400"></i>
+                                <p class="text-xs font-semibold text-slate-200">Foto Dial Meteran</p>
+                                <p class="text-[11px] text-slate-400">Fokus angka hitam saja</p>
+                            </div>
+                            <img id="meter-preview-img" src="" alt="Preview" class="hidden absolute inset-0 w-full h-full object-contain bg-black">
+                            <div id="ai-scanning-overlay" class="hidden absolute inset-0 bg-industrial-950/85 backdrop-blur-[2px] flex flex-col items-center justify-center p-3 z-20">
+                                <div class="scanner-laser"></div>
+                                <div class="px-3 py-1.5 rounded-lg bg-industrial-900 border border-water-400/50 flex items-center gap-2 text-[11px] font-bold text-water-300">
+                                    <i data-lucide="cpu" class="w-4 h-4 animate-spin"></i>
+                                    <span id="ai-scan-status-title">GEMINI 3.5 FLASH-LITE...</span>
+                                </div>
+                                <div id="ai-retry-banner" class="hidden mt-2 px-2.5 py-1.5 rounded-lg bg-amber-950/95 border border-amber-500/60 text-amber-200 text-[10px] text-center"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <label for="camera-input" class="cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-water-600 hover:bg-water-500 text-white font-semibold text-xs transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Kamera</span>
+                                <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)">
+                            </label>
+                            <label for="gallery-input" class="cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl bg-industrial-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition">
+                                <i data-lucide="image-plus" class="w-4 h-4 text-water-400"></i>
+                                <span>Galeri</span>
+                                <input type="file" id="gallery-input" accept="image/*" class="hidden" onchange="handleImageSelected(event)">
+                            </label>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button type="button" id="rescan-ai-btn" onclick="runGeminiMeterOCR()" class="hidden flex-1 py-2 px-3 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/40 text-xs font-bold transition">
+                                Pindai Ulang
+                            </button>
+                            <button type="button" id="retake-btn" onclick="resetCameraPreview()" class="hidden py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 bg-industrial-950/75 rounded-xl p-3.5 sm:p-4 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase text-slate-400">Stand Meter (Bilangan Bulat m³)</span>
+                            <span id="active-ai-model-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-water-500/15 text-water-300 border border-water-500/30">
+                                gemini-3.5-flash-lite
+                            </span>
+                        </div>
+
+                        <div id="ai-breakdown-box" class="hidden rounded-lg bg-industrial-900 border border-slate-800 px-3 py-2 text-[11px] flex items-center justify-between gap-2">
+                            <span id="ai-notes-text" class="text-slate-300 truncate"></span>
+                            <span id="ai-raw-digits" class="font-mono font-bold text-water-400 shrink-0">-</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="prev-reading" class="text-[11px] font-semibold uppercase text-slate-400">Stand Awal</label>
+                                    <span id="prev-source-tag" class="text-[10px] text-water-400">Auto</span>
+                                </div>
+                                <input type="number" step="1" min="0" id="prev-reading" placeholder="0" oninput="calculateUsage()" class="w-full bg-industrial-900 border border-slate-700 focus:border-water-400 rounded-xl px-3 py-2.5 font-mono text-lg font-bold text-slate-200 outline-none">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="curr-reading" class="text-[11px] font-semibold uppercase text-water-400">Stand Akhir *</label>
+                                    <span id="ocr-confidence-badge" class="hidden text-[10px] font-bold text-emerald-400">AI</span>
+                                </div>
+                                <input type="number" step="1" min="0" id="curr-reading" required placeholder="0" oninput="calculateUsage()" class="w-full bg-industrial-900 border-2 border-water-500/50 focus:border-water-400 rounded-xl px-3 py-2.5 font-mono text-xl font-extrabold text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl px-3.5 py-2.5 bg-industrial-900 border border-water-500/30 flex items-center justify-between">
+                            <div>
+                                <span class="block text-[10px] font-semibold uppercase text-slate-400">Pemakaian</span>
+                                <span id="usage-warning" class="text-[11px] text-slate-500">Akhir − Awal</span>
+                            </div>
+                            <div class="font-mono text-xl sm:text-2xl font-extrabold text-water-400">
+                                <span id="usage-display">0</span> <span class="text-xs font-bold text-slate-400">m³</span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input type="text" id="field-notes" placeholder="Catatan (Normal, Flushing, Rembes)..." class="flex-1 bg-industrial-900 border border-slate-700/80 focus:border-water-400 rounded-xl px-3 py-2.5 text-xs text-slate-200 outline-none">
+                            <button type="button" onclick="setQuickNote('Normal')" class="px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300">Normal</button>
+                        </div>
+
+                        <button type="submit" id="save-submit-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-water-500 to-cyan-500 hover:from-water-400 hover:to-cyan-400 text-industrial-950 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            <span>SIMPAN KE GOOGLE SHEETS</span>
                         </button>
                     </div>
                 </div>
+            </form>
+        </section>
 
-                <!-- Summary KPI Cards -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase">Total Pemakaian Bulan Ini</span>
-                        <div class="mt-1 font-mono text-lg sm:text-xl font-extrabold text-water-400" id="kpi-total-usage">0.000 m³</div>
-                    </div>
-                    <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase">Unit Terboros</span>
-                        <div class="mt-1 text-sm sm:text-base font-extrabold text-amber-400 truncate" id="kpi-top-unit">-</div>
-                    </div>
-                    <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase">Rata-rata Harian</span>
-                        <div class="mt-1 font-mono text-lg sm:text-xl font-extrabold text-emerald-400" id="kpi-avg-usage">0.000 m³</div>
-                    </div>
-                    <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5">
-                        <span class="text-[11px] font-semibold text-slate-400 uppercase">Jumlah Pencatatan</span>
-                        <div class="mt-1 font-mono text-lg sm:text-xl font-extrabold text-slate-200" id="kpi-log-count">0</div>
-                    </div>
-                </div>
-
-                <!-- Charts Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    <!-- Grafik 1: Tren Harian (7 cols) -->
-                    <div class="lg:col-span-7 bg-industrial-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
-                                <i data-lucide="trending-up" class="w-4 h-4 text-water-400"></i>
-                                <span>Tren Pemakaian Air Harian (m³)</span>
-                            </h3>
-                            <span class="text-[10px] text-slate-400 font-mono">m³ / hari</span>
-                        </div>
-                        <div class="relative h-64 sm:h-72 w-full">
-                            <canvas id="dailyTrendChart"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Grafik 2: Perbandingan Antar Kitchen 1 - 5 (5 cols) -->
-                    <div class="lg:col-span-5 bg-industrial-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-2">
-                                <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Perbandingan Total per Unit Kitchen</span>
-                            </h3>
-                            <span class="text-[10px] text-slate-400 font-mono">Akumulasi m³</span>
-                        </div>
-                        <div class="relative h-64 sm:h-72 w-full">
-                            <canvas id="unitComparisonChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Section 2: Riwayat Pencatatan & Ekspor -->
-        <section class="industrial-card rounded-2xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <!-- Grafik & Utilitas Ringkas -->
+        <section class="industrial-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-6 rounded-full bg-emerald-400"></span>
-                    <h2 class="text-base sm:text-lg font-bold text-white">Log Pencatatan Meteran Air</h2>
-                    <span id="log-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">
-                        0 Data
-                    </span>
+                    <span class="w-1.5 h-5 rounded-full bg-emerald-400"></span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">Grafik Pemakaian Air</h2>
+                    <span id="log-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300">0 Data</span>
                 </div>
-
-                <!-- Export & Share Toolbar -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="syncFromGoogleSheets(true)" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition active:scale-95">
-                        <i data-lucide="cloud-download" class="w-4 h-4"></i>
-                        <span>Sinkronkan Cloud</span>
-                    </button>
-                    <button type="button" onclick="copyReportToClipboard()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 text-xs font-bold transition active:scale-95">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
-                        <span>Salin Laporan WA / Keep</span>
-                    </button>
-                    <button type="button" onclick="exportToCSV()" class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-industrial-800 hover:bg-industrial-700 text-slate-200 border border-slate-700 text-xs font-bold transition active:scale-95">
-                        <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Export CSV</span>
-                    </button>
-                    <button type="button" onclick="confirmClearLogs()" title="Hapus Semua Log" class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition active:scale-95">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <input type="month" id="chart-month-filter" onchange="updateAnalyticsCharts()" class="bg-industrial-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-200 outline-none">
+                    <select id="chart-unit-filter" onchange="updateAnalyticsCharts()" class="bg-industrial-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none">
+                        <option value="ALL">Semua Unit</option>
+                        <option value="Kitchen 1">Kitchen 1</option>
+                        <option value="Kitchen 2">Kitchen 2</option>
+                        <option value="Kitchen 3">Kitchen 3</option>
+                        <option value="Kitchen 4">Kitchen 4</option>
+                        <option value="Kitchen 5">Kitchen 5</option>
+                    </select>
+                    <button type="button" onclick="copyReportToClipboard()" class="px-2.5 py-1.5 rounded-lg bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 text-xs font-bold">Salin WA</button>
+                    <button type="button" onclick="exportToCSV()" class="px-2.5 py-1.5 rounded-lg bg-industrial-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-bold">CSV</button>
+                    <button type="button" onclick="confirmClearLogs()" title="Hapus Data Lokal" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Filter Bar: Unit Kitchen & Shift -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                    <button onclick="setFilterLocation('ALL')" data-filter="ALL" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-water-500 text-industrial-950 transition shrink-0">
-                        Semua Unit
-                    </button>
-                    <button onclick="setFilterLocation('Kitchen 1')" data-filter="Kitchen 1" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0">
-                        Kitchen 1
-                    </button>
-                    <button onclick="setFilterLocation('Kitchen 2')" data-filter="Kitchen 2" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0">
-                        Kitchen 2
-                    </button>
-                    <button onclick="setFilterLocation('Kitchen 3')" data-filter="Kitchen 3" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0">
-                        Kitchen 3
-                    </button>
-                    <button onclick="setFilterLocation('Kitchen 4')" data-filter="Kitchen 4" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0">
-                        Kitchen 4
-                    </button>
-                    <button onclick="setFilterLocation('Kitchen 5')" data-filter="Kitchen 5" class="filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0">
-                        Kitchen 5
-                    </button>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400">Total Bulan Ini</span>
+                    <div class="mt-0.5 font-mono text-base sm:text-lg font-extrabold text-water-400" id="kpi-total-usage">0 m³</div>
                 </div>
-
-                <!-- Filter Shift -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-[11px] font-semibold text-slate-400">Filter Shift:</span>
-                    <select id="filter-shift-select" onchange="setFilterShift(this.value)" class="bg-industrial-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 outline-none focus:border-water-400">
-                        <option value="ALL">Semua Shift</option>
-                        <option value="Shift 1">Shift 1</option>
-                        <option value="Shift 2">Shift 2</option>
-                        <option value="Shift 3">Shift 3</option>
-                    </select>
+                <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400">Unit Terboros</span>
+                    <div class="mt-0.5 text-xs sm:text-sm font-extrabold text-amber-400 truncate" id="kpi-top-unit">-</div>
+                </div>
+                <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400">Rata-rata / Hari</span>
+                    <div class="mt-0.5 font-mono text-base sm:text-lg font-extrabold text-emerald-400" id="kpi-avg-usage">0 m³</div>
+                </div>
+                <div class="bg-industrial-950/80 border border-slate-800 rounded-xl p-3">
+                    <span class="text-[10px] font-semibold uppercase text-slate-400">Jumlah Input</span>
+                    <div class="mt-0.5 font-mono text-base sm:text-lg font-extrabold text-slate-200" id="kpi-log-count">0</div>
                 </div>
             </div>
 
-            <!-- Responsive Table Container -->
-            <div class="overflow-x-auto rounded-xl border border-slate-800/90">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-industrial-950/90 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                            <th class="py-3 px-3.5">Waktu & Shift</th>
-                            <th class="py-3 px-3.5">Lokasi Meter</th>
-                            <th class="py-3 px-3.5 text-right">Awal (m³)</th>
-                            <th class="py-3 px-3.5 text-right">Akhir (m³)</th>
-                            <th class="py-3 px-3.5 text-right">Pemakaian</th>
-                            <th class="py-3 px-3.5">Teknisi & Catatan</th>
-                            <th class="py-3 px-3.5 text-center">Bukti</th>
-                            <th class="py-3 px-3.5 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="logs-table-body" class="divide-y divide-slate-800/60 text-xs sm:text-sm">
-                        <!-- Rendered dynamically -->
-                    </tbody>
-                </table>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-7 bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5 h-60">
+                    <canvas id="dailyTrendChart"></canvas>
+                </div>
+                <div class="md:col-span-5 bg-industrial-950/80 border border-slate-800 rounded-xl p-3.5 h-60">
+                    <canvas id="unitComparisonChart"></canvas>
+                </div>
             </div>
         </section>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-slate-800/70 bg-industrial-950/90 py-4 px-4 text-center text-xs text-slate-500">
-        <p class="font-semibold text-slate-400">Teknik Proses • PT. Yupi Indo Jelly Gum Tbk. (Gunung Putri)</p>
-        <p class="mt-0.5 text-[11px]">Sistem Pencatatan Utilitas Air Berbasis AI Computer Vision</p>
+    <footer class="relative z-10 border-t border-slate-800/70 py-3 px-4 text-center text-[11px] text-slate-500">
+        Teknik Proses • PT. Yupi Indo Jelly Gum Tbk. (Gunung Putri)
     </footer>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-2rem)] pointer-events-none"></div>
 
-    <!-- Modal 1: Photo Preview Lightbox -->
-    <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('photo-modal')">
-        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
-                <h3 id="photo-modal-title" class="text-sm font-bold text-white">Bukti Foto Meteran Air</h3>
-                <button onclick="closeModal('photo-modal')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-4 bg-black flex items-center justify-center">
-                <img id="photo-modal-img" src="" alt="Bukti Foto" class="max-h-[65vh] w-auto rounded-lg object-contain">
-            </div>
-            <div id="photo-modal-meta" class="px-4 py-3 bg-industrial-950 text-xs text-slate-300 border-t border-slate-800"></div>
-        </div>
-    </div>
-
-    <!-- Modal 2: Settings (Custom Gemini API Key & Google Apps Script Webhook) -->
+    <!-- Modal Pengaturan API -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('settings-modal')">
-        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="settings" class="w-5 h-5 text-water-400"></i>
-                    <h3 class="text-base font-bold text-white">Pengaturan API & Cloud</h3>
-                </div>
-                <button onclick="closeModal('settings-modal')" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3.5 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-water-400"></i>Pengaturan API & Cloud</h3>
+                <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
             <div class="space-y-3 text-xs">
-                <div class="space-y-1.5">
-                    <label class="block font-semibold text-slate-300">Gemini API Key (Model: gemini-3.5-flash-lite)</label>
-                    <input type="password" id="custom-api-key" placeholder="AIzaSy... (Disimpan aman di browser lokal)" class="w-full bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 font-mono outline-none focus:border-water-400">
-                    <p class="text-[11px] text-slate-400">Dapatkan API key gratis di Google AI Studio. Key hanya tersimpan di <code>localStorage</code> perangkat Anda.</p>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Gemini API Key (gemini-3.5-flash-lite)</label>
+                    <input type="password" id="custom-api-key" placeholder="AIzaSy..." class="w-full bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-200 outline-none focus:border-water-400">
                 </div>
-
-                <div class="space-y-1.5">
-                    <label class="block font-semibold text-slate-300">URL Web App Google Apps Script</label>
-                    <input type="url" id="gas-webhook-url" placeholder="https://script.google.com/macros/s/..." class="w-full bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 font-mono outline-none focus:border-water-400">
-                    <p class="text-[11px] text-slate-400">Jika diisi, data otomatis terkirim ke Google Sheets saat tombol Simpan ditekan.</p>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">URL Web App Google Apps Script</label>
+                    <input type="url" id="gas-webhook-url" placeholder="https://script.google.com/macros/s/..." class="w-full bg-industrial-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-slate-200 outline-none focus:border-water-400">
                 </div>
-
-                <!-- Tombol Uji Koneksi & Simulasi Auto-Retry -->
-                <div class="pt-1 flex flex-wrap gap-2">
-                    <button type="button" onclick="testGeminiConnection()" id="test-api-btn" class="flex-1 py-2 px-3 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 font-bold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
-                        <span>Tes Koneksi Gemini 3.5</span>
-                    </button>
-                    <button type="button" onclick="simulateRateLimitRetry()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="timer-reset" class="w-3.5 h-3.5"></i>
-                        <span>Simulasi Retry 429</span>
-                    </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="testGeminiConnection()" id="test-api-btn" class="flex-1 py-2 px-3 rounded-xl bg-water-500/15 hover:bg-water-500/25 text-water-300 border border-water-500/30 font-bold">Tes Koneksi</button>
+                    <button type="button" onclick="simulateRateLimitRetry()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold">Retry 429</button>
                 </div>
-                <div id="settings-test-result" class="hidden rounded-xl p-2.5 bg-industrial-950 border border-slate-800 text-[11px] text-slate-300"></div>
+                <div id="settings-test-result" class="hidden rounded-xl p-2.5 bg-industrial-950 border border-slate-800 text-[11px]"></div>
             </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal('settings-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
-                <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl bg-water-500 text-industrial-950 text-xs font-bold">Simpan Pengaturan</button>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeModal('settings-modal')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+                <button type="button" onclick="saveSettings()" class="px-3.5 py-2 rounded-xl bg-water-500 text-industrial-950 text-xs font-bold">Simpan</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal 3: Panduan & Script Google Apps Script (Code.gs) -->
+    <!-- Modal Code.gs -->
     <div id="gas-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('gas-modal')">
-        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
-                    <h3 class="text-base font-bold text-white">Integrasi Otomatis Google Sheets (Code.gs)</h3>
-                </div>
-                <button onclick="closeModal('gas-modal')" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-3 shadow-2xl max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>Google Apps Script (Code.gs)</h3>
+                <button type="button" onclick="closeModal('gas-modal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-
-            <div class="overflow-y-auto space-y-3 text-xs text-slate-300 pr-1">
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
-                    <li>Buka <strong>Google Sheets</strong> baru (nama sheet akan otomatis dibuat oleh script menjadi <code class="px-1.5 py-0.5 bg-industrial-950 rounded text-water-400">Log_Meteran_Air</code> & <code class="px-1.5 py-0.5 bg-industrial-950 rounded text-water-400">Ringkasan_Per_Unit</code>).</li>
-                    <li>Klik menu <strong>Ekstensi (Extensions) &gt; Apps Script</strong>.</li>
-                    <li>Hapus semua kode bawaan dan tempel kode <code class="text-emerald-400">Code.gs</code> siap pakai di bawah ini:</li>
-                </ol>
-
-                <div class="relative">
-                    <button type="button" onclick="copyGasCode()" class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold flex items-center gap-1">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        <span>Salin Code.gs</span>
-                    </button>
-                    <pre id="gas-code-block" class="bg-industrial-950 border border-slate-800 rounded-xl p-3.5 font-mono text-[11px] text-slate-300 overflow-x-auto leading-relaxed">// ============================================================================
-// GOOGLE APPS SCRIPT (Code.gs) - WATER METER AI OCR (GEMINI 3.5 FLASH-LITE)
-// Teknik Proses PT. Yupi Indo Jelly Gum Tbk. (Gunung Putri)
-// Fitur: Otomatis membuat Sheet Log & Ringkasan, Menerima POST & GET Sinkronisasi
-// ============================================================================
-
+            <div class="relative overflow-y-auto flex-1">
+                <button type="button" onclick="copyGasCode()" class="sticky top-1 float-right px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold">Salin</button>
+                <pre id="gas-code-block" class="bg-industrial-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 overflow-x-auto">// Deploy as Web App (Execute as: Me, Access: Anyone)
 const SHEET_LOG_NAME = "Log_Meteran_Air";
-const SHEET_SUMMARY_NAME = "Ringkasan_Per_Unit";
-
-function getOrCreateSheets() {
+function getOrCreateLogSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  // 1. Otomatis buat Sheet Utama: Log_Meteran_Air
-  let logSheet = ss.getSheetByName(SHEET_LOG_NAME);
-  if (!logSheet) {
-    logSheet = ss.insertSheet(SHEET_LOG_NAME);
-    const headers = [
-      "ID Log", "Timestamp Server", "Tanggal", "Jam", "Unit Kitchen", 
-      "Shift", "Nama Teknisi", "Stand Awal (m3)", "Stand Akhir (m3)", 
-      "Pemakaian Air (m3)", "Keterangan Lapangan", "Catatan AI OCR", "Thumbnail Base64"
-    ];
-    logSheet.appendRow(headers);
-    logSheet.getRange("A1:M1")
-      .setFontWeight("bold")
-      .setBackground("#0284C7")
-      .setFontColor("#FFFFFF")
-      .setHorizontalAlignment("center");
-    logSheet.setFrozenRows(1);
-    logSheet.autoResizeColumns(1, 12);
+  let sh = ss.getSheetByName(SHEET_LOG_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_LOG_NAME);
+    sh.appendRow(["ID", "Timestamp", "Tanggal", "Jam", "Unit", "Shift", "Teknisi", "Stand Awal", "Stand Akhir", "Pemakaian", "Catatan", "AI"]);
+    sh.setFrozenRows(1);
   }
-
-  // 2. Otomatis buat Sheet Ringkasan Formula: Ringkasan_Per_Unit
-  let sumSheet = ss.getSheetByName(SHEET_SUMMARY_NAME);
-  if (!sumSheet) {
-    sumSheet = ss.insertSheet(SHEET_SUMMARY_NAME);
-    sumSheet.appendRow(["Unit Kitchen", "Total Pencatatan", "Stand Akhir Terakhir (m3)", "Total Pemakaian Air (m3)"]);
-    sumSheet.getRange("A1:D1").setFontWeight("bold").setBackground("#0F172A").setFontColor("#38BDF8");
-    
-    const units = ["Kitchen 1", "Kitchen 2", "Kitchen 3", "Kitchen 4", "Kitchen 5"];
-    units.forEach((u, i) => {
-      const r = i + 2;
-      sumSheet.appendRow([
-        u,
-        `=COUNTIF(${SHEET_LOG_NAME}!E:E, A${r})`,
-        `=IFERROR(LOOKUP(2, 1/(${SHEET_LOG_NAME}!E$2:E$10000=A${r}), ${SHEET_LOG_NAME}!I$2:I$10000), 0)`,
-        `=SUMIF(${SHEET_LOG_NAME}!E:E, A${r}, ${SHEET_LOG_NAME}!J:J)`
-      ]);
-    });
-    sumSheet.getRange("C2:D6").setNumberFormat("#,##0.000");
-    sumSheet.autoResizeColumns(1, 4);
-  }
-
-  return { logSheet, sumSheet };
+  return sh;
 }
-
-// Menerima data baru dari Web App (HTTP POST)
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
-    const { logSheet } = getOrCreateSheets();
-    const rawData = e.postData ? e.postData.contents : "{}";
-    const data = JSON.parse(rawData);
-
-    logSheet.appendRow([
-      data.id || Utilities.getUuid(),
-      new Date(),
-      data.date || "",
-      data.time || "",
-      data.location || "",
-      data.shift || "",
-      data.technician || "",
-      Number(data.prevReading) || 0,
-      Number(data.currReading) || 0,
-      Number(data.usage) || 0,
-      data.fieldNotes || "-",
-      data.aiNotes || "-",
-      data.thumbnail || ""
-    ]);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", message: "Data tersimpan ke Google Sheets" }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
+    const sh = getOrCreateLogSheet();
+    const d = JSON.parse(e.postData ? e.postData.contents : "{}");
+    sh.appendRow([d.id || Utilities.getUuid(), new Date(), d.date || "", d.time || "", d.location || "", d.shift || "", d.technician || "", Number(d.prevReading) || 0, Number(d.currReading) || 0, Number(d.usage) || 0, d.fieldNotes || "Normal", d.aiNotes || ""]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  } finally { lock.releaseLock(); }
 }
-
-// Mengirim riwayat data terbaru ke Web App untuk Grafik & Stand Awal (HTTP GET)
-function doGet(e) {
-  try {
-    const { logSheet } = getOrCreateSheets();
-    const lastRow = logSheet.getLastRow();
-    const records = [];
-
-    if (lastRow > 1) {
-      const startRow = Math.max(2, lastRow - 299);
-      const numRows = lastRow - startRow + 1;
-      const values = logSheet.getRange(startRow, 1, numRows, 13).getValues();
-
-      for (let i = values.length - 1; i >= 0; i--) {
-        const row = values[i];
-        let dateStr = row[2];
-        if (dateStr instanceof Date) {
-          dateStr = Utilities.formatDate(dateStr, "Asia/Jakarta", "dd/MM/yyyy");
-        }
-        let timeStr = row[3];
-        if (timeStr instanceof Date) {
-          timeStr = Utilities.formatDate(timeStr, "Asia/Jakarta", "HH:mm");
-        }
-
-        records.push({
-          id: String(row[0]),
-          timestamp: row[1] instanceof Date ? row[1].toISOString() : new Date().toISOString(),
-          date: String(dateStr),
-          time: String(timeStr),
-          location: String(row[4]),
-          shift: String(row[5]),
-          technician: String(row[6]),
-          prevReading: Number(row[7]) || 0,
-          currReading: Number(row[8]) || 0,
-          usage: Number(row[9]) || 0,
-          fieldNotes: String(row[10] || ""),
-          aiNotes: String(row[11] || ""),
-          thumbnail: String(row[12] || "")
-        });
-      }
-    }
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", data: records }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}</pre>
-                </div>
-
-                <ol start="4" class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
-                    <li>Klik <strong>Terapkan (Deploy) &gt; Deployment baru</strong>, pilih jenis <strong>Aplikasi Web (Web App)</strong>.</li>
-                    <li>Set <em>Execute as</em>: <strong>Me</strong>, dan <em>Who has access</em>: <strong>Anyone (Siapa saja)</strong>.</li>
-                    <li>Salin URL Web App yang muncul, lalu tempel di menu <strong>Pengaturan API</strong> aplikasi ini.</li>
-                </ol>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal 4: Confirmation Dialog (Replaces native confirm) -->
-    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal('confirm-modal')">
-        <div class="bg-industrial-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-center gap-3 text-rose-400">
-                <div class="p-2.5 rounded-xl bg-rose-500/15">
-                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                </div>
-                <h3 id="confirm-modal-title" class="text-base font-bold text-white">Konfirmasi Hapus</h3>
-            </div>
-            <p id="confirm-modal-msg" class="text-xs text-slate-300 leading-relaxed"></p>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
-                <button type="button" id="confirm-modal-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Ya, Hapus</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // =========================================================================
-        // 1. STATE & CONSTANTS
-        // =========================================================================
-        const STORAGE_KEY_LOGS = 'yupi_water_meter_logs_v1';
-        const STORAGE_KEY_TECH = 'yupi_water_meter_last_tech';
-        const STORAGE_KEY_SETTINGS = 'yupi_water_meter_settings';
-        const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-        const PRESET_TECHNICIANS = ['Fajar Muslim', 'Tri Supriyono', 'Anen Satya', 'Yunus Rivai'];
-
-        let meterLogs = [];
-        let currentBase64Image = null;
-        let currentThumbnailDataUrl = null;
-        let currentAiNotes = '';
-        let currentFilter = 'ALL';
-        let currentShiftFilter = 'ALL';
-        let dailyTrendChartInstance = null;
-        let unitComparisonChartInstance = null;
-
-        // Default environment API Key (injected automatically by runtime when empty)
-        const envApiKey = "";
-
-        // =========================================================================
-        // 2. INITIALIZATION
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            startLiveClock();
-            loadSettings();
-            updateCloudConnectionUI();
-            loadLogsFromStorage();
-            
-            // Set default date input to today (YYYY-MM-DD) & chart month filter (YYYY-MM)
-            const now = new Date();
-            const todayIso = now.toISOString().split('T')[0];
-            document.getElementById('record-date').value = todayIso;
-            document.getElementById('chart-month-filter').value = todayIso.slice(0, 7);
-
-            // Restore last technician name for convenience
-            restoreSavedTechnician();
-
-            // Auto-select shift based on current hour
-            autoDetectShift();
-            // Auto-fill initial reading for Kitchen 1
-            autofillPreviousReading();
-
-            // Auto-pull latest data from Google Sheets if URL is configured
-            const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-            if (settings.webhookUrl) {
-                syncFromGoogleSheets(false);
-            }
-        });
-
-        function restoreSavedTechnician() {
-            const savedTech = localStorage.getItem(STORAGE_KEY_TECH);
-            const selectEl = document.getElementById('technician-select');
-            const manualInput = document.getElementById('technician-manual-input');
-            if (!savedTech) return;
-
-            if (PRESET_TECHNICIANS.includes(savedTech)) {
-                selectEl.value = savedTech;
-                manualInput.classList.add('hidden');
-            } else {
-                selectEl.value = '__MANUAL__';
-                manualInput.value = savedTech;
-                manualInput.classList.remove('hidden');
-            }
-        }
-
-        function handleTechnicianSelectChange() {
-            const selectEl = document.getElementById('technician-select');
-            const manualInput = document.getElementById('technician-manual-input');
-            if (selectEl.value === '__MANUAL__') {
-                manualInput.classList.remove('hidden');
-                manualInput.focus();
-            } else {
-                manualInput.classList.add('hidden');
-            }
-        }
-
-        function getSelectedTechnicianName() {
-            const selectEl = document.getElementById('technician-select');
-            if (selectEl.value === '__MANUAL__') {
-                return document.getElementById('technician-manual-input').value.trim();
-            }
-            return selectEl.value;
-        }
-
-        function setQuickNote(noteText) {
-            document.getElementById('field-notes').value = noteText;
-        }
-
-        function switchMainTab(tabName) {
-            const panelInput = document.getElementById('panel-input');
-            const panelAnalytics = document.getElementById('panel-analytics');
-            const btnInput = document.getElementById('tab-btn-input');
-            const btnAnalytics = document.getElementById('tab-btn-analytics');
-
-            if (tabName === 'input') {
-                panelInput.classList.remove('hidden');
-                panelAnalytics.classList.add('hidden');
-                btnInput.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-water-500 text-industrial-950 font-extrabold text-xs sm:text-sm shadow-md transition';
-                btnAnalytics.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition';
-            } else {
-                panelInput.classList.add('hidden');
-                panelAnalytics.classList.remove('hidden');
-                btnAnalytics.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-water-500 text-industrial-950 font-extrabold text-xs sm:text-sm shadow-md transition';
-                btnInput.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition';
-                updateAnalyticsCharts();
-            }
-        }
-
-        function startLiveClock() {
-            const clockEl = document.getElementById('live-clock');
-            const update = () => {
-                const now = new Date();
-                clockEl.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
-            };
-            update();
-            setInterval(update, 1000);
-        }
-
-        function autoDetectShift() {
-            const hour = new Date().getHours();
-            let shiftVal = 'Shift 1';
-            if (hour >= 7 && hour < 15) shiftVal = 'Shift 1';
-            else if (hour >= 15 && hour < 23) shiftVal = 'Shift 2';
-            else shiftVal = 'Shift 3';
-
-            const radio = document.querySelector(`input[name="shift"][value="${shiftVal}"]`);
-            if (radio) radio.checked = true;
-        }
-
-        // =========================================================================
-        // 3. TOAST & MODAL HELPERS
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
-                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-                info: 'bg-industrial-900/95 border-water-500/50 text-water-200'
-            };
-
-            const icons = {
-                success: 'check-circle-2',
-                error: 'alert-circle',
-                warning: 'alert-triangle',
-                info: 'info'
-            };
-
-            toast.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-            toast.innerHTML = `
-                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i>
-                <span class="leading-snug">${message}</span>
-            `;
-
-            container.appendChild(toast);
-            lucide.createIcons({ root: toast });
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // =========================================================================
-        // 4. LOCATION & CALCULATION LOGIC
-        // =========================================================================
-        function getActiveLocation() {
-            return document.getElementById('location-select').value;
-        }
-
-        function handleLocationChange() {
-            autofillPreviousReading();
-        }
-
-        function autofillPreviousReading() {
-            const loc = getActiveLocation();
-            const prevInput = document.getElementById('prev-reading');
-            const tagEl = document.getElementById('prev-source-tag');
-
-            // Find latest record for this exact location
-            const lastRecord = meterLogs.find(item => item.location === loc);
-            if (lastRecord && !isNaN(parseFloat(lastRecord.currReading))) {
-                prevInput.value = parseFloat(lastRecord.currReading).toFixed(3);
-                tagEl.textContent = `Dari log ${lastRecord.date}`;
-            } else {
-                prevInput.value = '';
-                tagEl.textContent = 'Input Manual';
-            }
-            calculateUsage();
-        }
-
-        function calculateUsage() {
-            const prev = parseFloat(document.getElementById('prev-reading').value) || 0;
-            const curr = parseFloat(document.getElementById('curr-reading').value);
-            const usageDisplay = document.getElementById('usage-display');
-            const warningEl = document.getElementById('usage-warning');
-
-            if (isNaN(curr)) {
-                usageDisplay.textContent = '0.000';
-                usageDisplay.className = 'font-mono text-2xl sm:text-3xl font-extrabold text-water-400';
-                warningEl.textContent = 'Stand Akhir − Stand Awal';
-                warningEl.className = 'text-[11px] text-slate-500';
-                return 0;
-            }
-
-            const usage = curr - prev;
-            usageDisplay.textContent = usage.toFixed(3);
-
-            if (usage < 0) {
-                usageDisplay.className = 'font-mono text-2xl sm:text-3xl font-extrabold text-rose-400';
-                warningEl.textContent = 'Peringatan: Stand akhir lebih kecil dari stand awal!';
-                warningEl.className = 'text-[11px] text-rose-400 font-semibold';
-            } else if (usage > 500) {
-                usageDisplay.className = 'font-mono text-2xl sm:text-3xl font-extrabold text-amber-400';
-                warningEl.textContent = 'Peringatan: Pemakaian sangat tinggi (>500 m³), mohon periksa angka!';
-                warningEl.className = 'text-[11px] text-amber-400 font-semibold';
-            } else {
-                usageDisplay.className = 'font-mono text-2xl sm:text-3xl font-extrabold text-water-400';
-                warningEl.textContent = 'Pemakaian terhitung normal';
-                warningEl.className = 'text-[11px] text-emerald-400';
-            }
-            return usage;
-        }
-
-        // =========================================================================
-        // 5. IMAGE COMPRESSION & PREVIEW HANDLING
-        // =========================================================================
-        function handleImageSelected(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    // 1. Compress image for fast AI API upload (max 1024px)
-                    const canvas = document.createElement('canvas');
-                    const MAX_DIM = 1024;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > MAX_DIM || h > MAX_DIM) {
-                        if (w > h) {
-                            h = Math.round((h * MAX_DIM) / w);
-                            w = MAX_DIM;
-                        } else {
-                            w = Math.round((w * MAX_DIM) / h);
-                            h = MAX_DIM;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-
-                    const fullDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                    currentBase64Image = fullDataUrl.split(',')[1];
-
-                    // 2. Create lightweight thumbnail for localStorage history (max 320px)
-                    const thumbCanvas = document.createElement('canvas');
-                    const THUMB_MAX = 320;
-                    let tw = img.width;
-                    let th = img.height;
-                    if (tw > th) {
-                        th = Math.round((th * THUMB_MAX) / tw);
-                        tw = THUMB_MAX;
-                    } else {
-                        tw = Math.round((tw * THUMB_MAX) / th);
-                        th = THUMB_MAX;
-                    }
-                    thumbCanvas.width = tw;
-                    thumbCanvas.height = th;
-                    thumbCanvas.getContext('2d').drawImage(img, 0, 0, tw, th);
-                    currentThumbnailDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.65);
-
-                    // Update UI Preview
-                    const previewImg = document.getElementById('meter-preview-img');
-                    previewImg.src = fullDataUrl;
-                    previewImg.classList.remove('hidden');
-                    document.getElementById('photo-placeholder').classList.add('hidden');
-                    document.getElementById('retake-btn').classList.remove('hidden');
-                    document.getElementById('rescan-ai-btn').classList.remove('hidden');
-
-                    // Automatically trigger Gemini AI OCR
-                    runGeminiMeterOCR();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function resetCameraPreview() {
-            currentBase64Image = null;
-            currentThumbnailDataUrl = null;
-            currentAiNotes = '';
-            document.getElementById('camera-input').value = '';
-            document.getElementById('gallery-input').value = '';
-            document.getElementById('meter-preview-img').classList.add('hidden');
-            document.getElementById('meter-preview-img').src = '';
-            document.getElementById('photo-placeholder').classList.remove('hidden');
-            document.getElementById('retake-btn').classList.add('hidden');
-            document.getElementById('rescan-ai-btn').classList.add('hidden');
-            document.getElementById('ai-breakdown-box').classList.add('hidden');
-            document.getElementById('ocr-confidence-badge').classList.add('hidden');
-        }
-
-        // =========================================================================
-        // 6. GEMINI 3.5 FLASH-LITE VISION OCR ENGINE (EXPONENTIAL BACKOFF + RETRY UI)
-        // =========================================================================
-        function parseRetryAfterMs(response) {
-            const retryAfter = response.headers?.get('Retry-After');
-            if (!retryAfter) return null;
-            const seconds = Number(retryAfter);
-            if (!isNaN(seconds) && seconds > 0) {
-                return Math.min(seconds * 1000, 30000);
-            }
-            const dateMs = Date.parse(retryAfter);
-            if (!isNaN(dateMs)) {
-                const diff = dateMs - Date.now();
-                return diff > 0 ? Math.min(diff, 30000) : null;
-            }
-            return null;
-        }
-
-        async function sleepWithCountdown(delayMs, statusCode, attemptNumber, maxRetries, onCountdownTick) {
-            const startTime = Date.now();
-            const endTime = startTime + delayMs;
-            while (Date.now() < endTime) {
-                const remainingSec = Math.max(1, Math.ceil((endTime - Date.now()) / 1000));
-                if (typeof onCountdownTick === 'function') {
-                    onCountdownTick(remainingSec, statusCode, attemptNumber, maxRetries);
-                }
-                await new Promise(res => setTimeout(res, 250));
-            }
-        }
-
-        async function fetchGeminiWithAutoRetry(url, options, maxRetries = 3, onRetryStatus = null) {
-            const baseDelays = [2000, 4000, 8000]; // 2s, 4s, 8s exponential backoff
-
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const response = await fetch(url, options);
-
-                    if (response.ok) {
-                        return await response.json();
-                    }
-
-                    const status = response.status;
-                    const isRetryable = status === 429 || status === 503;
-
-                    if (!isRetryable || attempt === maxRetries) {
-                        let errDetail = `HTTP ${status}`;
-                        try {
-                            const errJson = await response.json();
-                            if (errJson?.error?.message) errDetail += `: ${errJson.error.message}`;
-                        } catch (_) {}
-                        throw new Error(errDetail);
-                    }
-
-                    // Hitung jeda: prioritas header Retry-After jika ada, jika tidak gunakan exponential backoff + jitter
-                    const headerDelayMs = parseRetryAfterMs(response);
-                    const jitterMs = Math.floor(Math.random() * 600);
-                    const waitMs = headerDelayMs || ((baseDelays[attempt] || 8000) + jitterMs);
-
-                    await sleepWithCountdown(waitMs, status, attempt + 1, maxRetries, onRetryStatus);
-                } catch (err) {
-                    // Jika error jaringan (offline/timeout) dan masih ada sisa retry
-                    const isNetworkError = err instanceof TypeError;
-                    if (isNetworkError && attempt < maxRetries) {
-                        const waitMs = (baseDelays[attempt] || 4000) + Math.floor(Math.random() * 500);
-                        await sleepWithCountdown(waitMs, 'NETWORK', attempt + 1, maxRetries, onRetryStatus);
-                        continue;
-                    }
-                    throw err;
-                }
-            }
-        }
-
-        async function runGeminiMeterOCR() {
-            if (!currentBase64Image) {
-                showToast('Silakan ambil atau pilih foto meteran air terlebih dahulu.', 'warning');
-                return;
-            }
-
-            const overlay = document.getElementById('ai-scanning-overlay');
-            const retryBanner = document.getElementById('ai-retry-banner');
-            const statusTitle = document.getElementById('ai-scan-status-title');
-
-            overlay.classList.remove('hidden');
-            retryBanner.classList.add('hidden');
-            retryBanner.textContent = '';
-            statusTitle.textContent = 'GEMINI 3.5 FLASH-LITE MEMBACA...';
-
-            const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-            const activeApiKey = settings.apiKey ? settings.apiKey.trim() : envApiKey;
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeApiKey}`;
-
-            const prompt = `Anda adalah sistem AI Computer Vision khusus pembacaan meteran air industri di PT. Yupi Indo Jelly Gum Tbk.
-Tugas Anda:
-1. Periksa foto meteran air (water flow meter) ini dengan sangat teliti.
-2. Identifikasi deretan angka utama pada counter mekanik/digital meteran air:
-   - Angka berlatar HITAM atau PUTIH adalah satuan meter kubik penuh (m³).
-   - Angka berlatar MERAH (atau setelah koma/titik desimal, biasanya 1 hingga 3 digit di paling kanan) adalah angka desimal (liter / 0.001 m³).
-   - Jika terdapat jarum dial merah kecil (x0.1, x0.01, x0.001) dan tidak ada roda angka merah, gabungkan atau bulatkan sesuai angka counter utama yang terbaca jelas.
-3. Gabungkan menjadi satu nilai desimal meter kubik (m³) yang akurat (contoh: hitam "01425" dan merah "68" -> 1425.68).
-4. Berikan catatan singkat kondisi keterbacaan foto dalam Bahasa Indonesia.`;
-
-            const payload = {
-                contents: [
-                    {
-                        role: "user",
-                        parts: [
-                            { text: prompt },
-                            {
-                                inlineData: {
-                                    mimeType: "image/jpeg",
-                                    data: currentBase64Image
-                                }
-                            }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            isMeterDetected: { type: "BOOLEAN" },
-                            integerDigits: { type: "STRING" },
-                            decimalDigits: { type: "STRING" },
-                            combinedReadingM3: { type: "NUMBER" },
-                            confidenceLevel: { type: "STRING" },
-                            notes: { type: "STRING" }
-                        },
-                        required: ["isMeterDetected", "integerDigits", "decimalDigits", "combinedReadingM3", "confidenceLevel", "notes"]
-                    }
-                }
-            };
-
-            try {
-                const result = await fetchGeminiWithAutoRetry(
-                    apiUrl,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    },
-                    3,
-                    (remainingSec, statusCode, attemptNum, maxRetries) => {
-                        retryBanner.classList.remove('hidden');
-                        const reasonText = statusCode === 429
-                            ? 'Batas rate limit tercapai (429)'
-                            : statusCode === 503
-                            ? 'Server AI sibuk (503)'
-                            : 'Gangguan koneksi sementara';
-                        statusTitle.textContent = `MENUNGGU RETRY (${attemptNum}/${maxRetries})...`;
-                        retryBanner.textContent = `${reasonText}. Mencoba ulang otomatis dalam ${remainingSec} detik (Percobaan ${attemptNum}/${maxRetries})...`;
-                    }
-                );
-
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error('Respons AI kosong');
-
-                const parsed = JSON.parse(rawText);
-
-                if (!parsed.isMeterDetected) {
-                    showToast('AI tidak mendeteksi angka meteran air pada foto. Silakan foto ulang lebih dekat.', 'error');
-                    return;
-                }
-
-                // Populate Stand Akhir input automatically
-                const currInput = document.getElementById('curr-reading');
-                currInput.value = parsed.combinedReadingM3;
-                calculateUsage();
-
-                // Update AI Breakdown UI
-                const badge = document.getElementById('ocr-confidence-badge');
-                badge.textContent = `Akurasi AI: ${parsed.confidenceLevel || 'Tinggi'}`;
-                badge.classList.remove('hidden');
-
-                const breakdownBox = document.getElementById('ai-breakdown-box');
-                document.getElementById('ai-raw-digits').textContent = `Utama: ${parsed.integerDigits} | Desimal: ${parsed.decimalDigits}`;
-                document.getElementById('ai-notes-text').textContent = parsed.notes || 'Pembacaan berhasil.';
-                breakdownBox.classList.remove('hidden');
-
-                currentAiNotes = `${parsed.integerDigits}.${parsed.decimalDigits} (${parsed.notes})`;
-                showToast(`Gemini 3.5 Flash-Lite membaca: ${parsed.combinedReadingM3} m³`, 'success');
-
-            } catch (error) {
-                console.error('OCR Error:', error);
-                const msg = String(error.message || '');
-                if (msg.includes('429')) {
-                    showToast('Batas kuota rate limit (429) masih penuh setelah 3x percobaan ulang. Tunggu 1 menit atau ketik angka manual.', 'error');
-                } else {
-                    showToast('Gagal memproses OCR AI. Periksa API Key di Pengaturan atau ketik angka manual.', 'error');
-                }
-            } finally {
-                overlay.classList.add('hidden');
-                retryBanner.classList.add('hidden');
-            }
-        }
-
-        // =========================================================================
-        // 7. SAVE RECORD & LOCAL STORAGE MANAGEMENT
-        // =========================================================================
-        function loadLogsFromStorage() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_LOGS);
-                meterLogs = raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                meterLogs = [];
-            }
-            renderLogsTable();
-        }
-
-        function saveLogsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(meterLogs));
-            } catch (e) {
-                // If storage quota exceeded due to base64 thumbnails, strip older thumbnails
-                if (meterLogs.length > 5) {
-                    for (let i = 5; i < meterLogs.length; i++) {
-                        meterLogs[i].thumbnail = null;
-                    }
-                    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(meterLogs));
-                }
-            }
-        }
-
-        function handleSaveRecord(event) {
-            event.preventDefault();
-
-            const location = getActiveLocation();
-            const shift = document.querySelector('input[name="shift"]:checked')?.value || 'Shift 1';
-            const technician = getSelectedTechnicianName();
-            const prevReading = parseFloat(document.getElementById('prev-reading').value) || 0;
-            const currReading = parseFloat(document.getElementById('curr-reading').value);
-            const fieldNotes = document.getElementById('field-notes').value.trim() || 'Normal';
-
-            if (!technician) {
-                showToast('Mohon pilih atau ketik nama teknisi yang bertugas.', 'warning');
-                return;
-            }
-            if (isNaN(currReading)) {
-                showToast('Mohon isi atau pindai angka Stand Akhir meteran air.', 'warning');
-                return;
-            }
-
-            const usage = parseFloat((currReading - prevReading).toFixed(3));
-            const now = new Date();
-            
-            // Format tanggal dari input date (YYYY-MM-DD -> DD/MM/YYYY)
-            const rawDateVal = document.getElementById('record-date').value;
-            let dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            let isoDateOnly = now.toISOString().split('T')[0];
-            if (rawDateVal) {
-                const parts = rawDateVal.split('-');
-                if (parts.length === 3) {
-                    dateStr = `${parts[2]}/${parts[1]}/${parts[0]}`;
-                    isoDateOnly = rawDateVal;
-                }
-            }
-            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
-
-            const newEntry = {
-                id: Date.now().toString(),
-                timestamp: `${isoDateOnly}T${timeStr}:00`,
-                date: dateStr,
-                time: timeStr,
-                location,
-                shift,
-                technician,
-                prevReading: parseFloat(prevReading.toFixed(3)),
-                currReading: parseFloat(currReading.toFixed(3)),
-                usage,
-                fieldNotes,
-                aiNotes: currentAiNotes,
-                thumbnail: currentThumbnailDataUrl
-            };
-
-            // Save technician name for next input
-            localStorage.setItem(STORAGE_KEY_TECH, technician);
-
-            // Add to top of logs
-            meterLogs.unshift(newEntry);
-            saveLogsToStorage();
-            renderLogsTable();
-            if (!document.getElementById('panel-analytics').classList.contains('hidden')) {
-                updateAnalyticsCharts();
-            }
-
-            // Optional: Push to Google Apps Script Webhook if configured
-            const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-            if (settings.webhookUrl) {
-                syncToGoogleSheets(settings.webhookUrl, newEntry);
-            } else {
-                showToast(`Data ${location} (${currReading} m³) tersimpan lokal!`, 'success');
-            }
-
-            // Reset photo & current reading for next location
-            resetFormAfterSave();
-        }
-
-        function resetFormAfterSave() {
-            resetCameraPreview();
-            document.getElementById('curr-reading').value = '';
-            document.getElementById('field-notes').value = '';
-            autofillPreviousReading();
-        }
-
-        async function syncToGoogleSheets(webhookUrl, entry) {
-            const btn = document.getElementById('save-submit-btn');
-            const origHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>MENGIRIM KE GOOGLE SHEETS...</span>`;
-            lucide.createIcons({ root: btn });
-
-            try {
-                // Gunakan text/plain agar bebas preflight CORS di GitHub Pages
-                await fetch(webhookUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(entry)
-                });
-                showToast(`Tersimpan & terkirim ke Google Sheets (${entry.location})!`, 'success');
-            } catch (err) {
-                console.error('Webhook error:', err);
-                showToast('Tersimpan lokal, namun gagal mengirim ke Google Sheets.', 'warning');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = origHtml;
-                lucide.createIcons({ root: btn });
-            }
-        }
-
-        async function syncFromGoogleSheets(manualTrigger = false) {
-            const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-            if (!settings.webhookUrl) {
-                if (manualTrigger) {
-                    showToast('URL Web App Google Sheets belum diisi di Pengaturan API.', 'warning');
-                    openModal('settings-modal');
-                }
-                return;
-            }
-
-            const syncIcon = document.getElementById('sync-icon');
-            if (syncIcon) syncIcon.classList.add('animate-spin');
-
-            try {
-                const response = await fetch(settings.webhookUrl, { method: 'GET' });
-                const result = await response.json();
-
-                if (result.status === 'success' && Array.isArray(result.data)) {
-                    // Gabungkan data cloud dengan data lokal berdasarkan ID unik
-                    const mapById = new Map();
-                    result.data.forEach(item => mapById.set(String(item.id), item));
-                    meterLogs.forEach(item => {
-                        if (!mapById.has(String(item.id))) {
-                            mapById.set(String(item.id), item);
-                        }
-                    });
-
-                    // Urutkan terbaru di atas
-                    meterLogs = Array.from(mapById.values()).sort((a, b) => {
-                        return new Date(b.timestamp || 0) - new Date(a.timestamp || 0);
-                    });
-
-                    saveLogsToStorage();
-                    renderLogsTable();
-                    autofillPreviousReading();
-                    if (!document.getElementById('panel-analytics').classList.contains('hidden')) {
-                        updateAnalyticsCharts();
-                    }
-                    if (manualTrigger) {
-                        showToast(`Sinkronisasi berhasil! ${result.data.length} data dimuat dari Google Sheets.`, 'success');
-                    }
-                } else {
-                    throw new Error(result.message || 'Format respons tidak valid');
-                }
-            } catch (err) {
-                console.error('Sync GET Error:', err);
-                if (manualTrigger) {
-                    showToast('Gagal menarik data dari Google Sheets. Pastikan akses Web App = Anyone.', 'error');
-                }
-            } finally {
-                if (syncIcon) syncIcon.classList.remove('animate-spin');
-            }
-        }
-
-        function setFilterShift(shiftVal) {
-            currentShiftFilter = shiftVal;
-            renderLogsTable();
-        }
-
-        function setFilterLocation(loc) {
-            currentFilter = loc;
-            document.querySelectorAll('.filter-chip').forEach(btn => {
-                if (btn.dataset.filter === loc) {
-                    btn.className = 'filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-water-500 text-industrial-950 transition shrink-0';
-                } else {
-                    btn.className = 'filter-chip px-3 py-1.5 rounded-lg text-xs font-semibold bg-industrial-950 text-slate-400 border border-slate-800 hover:border-slate-700 transition shrink-0';
-                }
-            });
-            renderLogsTable();
-        }
-
-        function renderLogsTable() {
-            const tbody = document.getElementById('logs-table-body');
-            const badge = document.getElementById('log-count-badge');
-
-            const filtered = meterLogs.filter(item => {
-                const matchLoc = currentFilter === 'ALL' || item.location === currentFilter;
-                const matchShift = currentShiftFilter === 'ALL' || item.shift === currentShiftFilter;
-                return matchLoc && matchShift;
-            });
-
-            badge.textContent = `${filtered.length} Data`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="py-10 text-center text-slate-500">
-                            <div class="flex flex-col items-center gap-2">
-                                <i data-lucide="clipboard-list" class="w-8 h-8 text-slate-600"></i>
-                                <p class="text-xs font-medium">Belum ada data pencatatan meteran air.</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-                lucide.createIcons({ root: tbody });
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(item => {
-                const usageClass = item.usage < 0 ? 'text-rose-400' : 'text-emerald-400';
-                const photoBtn = item.thumbnail
-                    ? `<button type="button" onclick="viewPhoto('${item.id}')" class="inline-flex items-center justify-center w-9 h-9 rounded-lg overflow-hidden border border-slate-700 hover:border-water-400 transition">
-                         <img src="${item.thumbnail}" alt="Foto" class="w-full h-full object-cover">
-                       </button>`
-                    : `<span class="text-[11px] text-slate-600">-</span>`;
-
-                return `
-                    <tr class="hover:bg-industrial-900/60 transition">
-                        <td class="py-3 px-3.5 whitespace-nowrap">
-                            <div class="font-semibold text-slate-200">${item.date} <span class="text-slate-400 font-mono text-xs">${item.time}</span></div>
-                            <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-water-500/15 text-water-300 border border-water-500/25">${item.shift}</span>
-                        </td>
-                        <td class="py-3 px-3.5 font-semibold text-white whitespace-nowrap">
-                            ${item.location}
-                        </td>
-                        <td class="py-3 px-3.5 text-right font-mono text-slate-400 whitespace-nowrap">
-                            ${Number(item.prevReading).toFixed(3)}
-                        </td>
-                        <td class="py-3 px-3.5 text-right font-mono font-bold text-white whitespace-nowrap">
-                            ${Number(item.currReading).toFixed(3)}
-                        </td>
-                        <td class="py-3 px-3.5 text-right font-mono font-bold ${usageClass} whitespace-nowrap">
-                            ${Number(item.usage).toFixed(3)} m³
-                        </td>
-                        <td class="py-3 px-3.5 text-slate-300">
-                            <div class="font-medium text-slate-200 whitespace-nowrap">${item.technician}</div>
-                            ${item.fieldNotes && item.fieldNotes !== 'Normal'
-                                ? `<div class="text-[11px] text-amber-300/90 mt-0.5">${item.fieldNotes}</div>`
-                                : `<div class="text-[10px] text-slate-500 mt-0.5">Normal</div>`}
-                        </td>
-                        <td class="py-3 px-3.5 text-center">
-                            ${photoBtn}
-                        </td>
-                        <td class="py-3 px-3.5 text-center">
-                            <button type="button" onclick="deleteSingleLog('${item.id}')" title="Hapus Baris" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-500 hover:text-rose-400 transition">
-                                <i data-lucide="x-circle" class="w-4 h-4"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            lucide.createIcons({ root: tbody });
-        }
-
-        function viewPhoto(id) {
-            const item = meterLogs.find(x => x.id === id);
-            if (!item || !item.thumbnail) return;
-            document.getElementById('photo-modal-title').textContent = `${item.location} (${item.date} ${item.time})`;
-            document.getElementById('photo-modal-img').src = item.thumbnail;
-            document.getElementById('photo-modal-meta').textContent = `Teknisi: ${item.technician} | ${item.shift} | Stand Akhir: ${item.currReading} m³ | Pemakaian: ${item.usage} m³ | Ket: ${item.fieldNotes || 'Normal'}`;
-            openModal('photo-modal');
-        }
-
-        function deleteSingleLog(id) {
-            meterLogs = meterLogs.filter(item => item.id !== id);
-            saveLogsToStorage();
-            renderLogsTable();
-            autofillPreviousReading();
-            showToast('Baris data dihapus.', 'info');
-        }
-
-        function confirmClearLogs() {
-            if (meterLogs.length === 0) {
-                showToast('Data log sudah kosong.', 'info');
-                return;
-            }
-            document.getElementById('confirm-modal-title').textContent = 'Hapus Semua Log Lokal?';
-            document.getElementById('confirm-modal-msg').textContent = `Anda akan menghapus ${meterLogs.length} riwayat pencatatan meteran air yang tersimpan di perangkat ini. Pastikan Anda sudah melakukan Export CSV atau sinkronisasi ke Google Sheets.`;
-            const yesBtn = document.getElementById('confirm-modal-yes-btn');
-            yesBtn.onclick = () => {
-                meterLogs = [];
-                saveLogsToStorage();
-                renderLogsTable();
-                autofillPreviousReading();
-                closeModal('confirm-modal');
-                showToast('Seluruh riwayat lokal telah dibersihkan.', 'success');
-            };
-            openModal('confirm-modal');
-        }
-
-        // =========================================================================
-        // 8. EXPORT CSV & CLIPBOARD FOR GOOGLE KEEP / WHATSAPP
-        // =========================================================================
-        function copyReportToClipboard() {
-            const filtered = meterLogs.filter(item => {
-                const matchLoc = currentFilter === 'ALL' || item.location === currentFilter;
-                const matchShift = currentShiftFilter === 'ALL' || item.shift === currentShiftFilter;
-                return matchLoc && matchShift;
-            });
-
-            if (filtered.length === 0) {
-                showToast('Tidak ada data untuk disalin.', 'warning');
-                return;
-            }
-
-            let text = `*LAPORAN STAND METERAN AIR*\n`;
-            text += `Teknik Proses - PT. Yupi Indo Jelly Gum Tbk. (Gunung Putri)\n`;
-            text += `====================================\n`;
-
-            filtered.forEach((item, idx) => {
-                text += `${idx + 1}. *${item.location}* (${item.date} ${item.time} - ${item.shift})\n`;
-                text += `   • Stand Awal : ${Number(item.prevReading).toFixed(3)} m³\n`;
-                text += `   • Stand Akhir: *${Number(item.currReading).toFixed(3)} m³*\n`;
-                text += `   • Pemakaian  : *${Number(item.usage).toFixed(3)} m³*\n`;
-                text += `   • Teknisi    : ${item.technician}\n`;
-                if (item.fieldNotes && item.fieldNotes !== 'Normal') {
-                    text += `   • Keterangan : ${item.fieldNotes}\n`;
-                }
-                text += `\n`;
-            });
-
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Laporan tersalin! Siap ditempel ke Google Keep / WhatsApp.', 'success');
-            } catch (err) {
-                showToast('Gagal menyalin teks ke clipboard.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        function exportToCSV() {
-            if (meterLogs.length === 0) {
-                showToast('Tidak ada data untuk diekspor.', 'warning');
-                return;
-            }
-            const headers = ['Tanggal', 'Jam', 'Shift', 'Lokasi Meteran', 'Stand Awal (m3)', 'Stand Akhir (m3)', 'Pemakaian (m3)', 'Teknisi', 'Keterangan Lapangan', 'Catatan AI'];
-            const rows = meterLogs.map(item => [
-                `"${item.date}"`,
-                `"${item.time}"`,
-                `"${item.shift}"`,
-                `"${item.location}"`,
-                Number(item.prevReading).toFixed(3),
-                Number(item.currReading).toFixed(3),
-                Number(item.usage).toFixed(3),
-                `"${item.technician}"`,
-                `"${(item.fieldNotes || 'Normal').replace(/"/g, '""')}"`,
-                `"${(item.aiNotes || '').replace(/"/g, '""')}"`
-            ]);
-
-            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            const todayStr = new Date().toISOString().slice(0, 10);
-            link.setAttribute('href', url);
-            link.setAttribute('download', `Log_Meteran_Air_Yupi_${todayStr}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('File CSV berhasil diunduh!', 'success');
-        }
-
-        // =========================================================================
-        // 9. SETTINGS & GAS CODE COPY
-        // =========================================================================
-        function loadSettings() {
-            try {
-                const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-                if (settings.apiKey) document.getElementById('custom-api-key').value = settings.apiKey;
-                if (settings.webhookUrl) document.getElementById('gas-webhook-url').value = settings.webhookUrl;
-            } catch (e) {}
-        }
-
-        function updateCloudConnectionUI() {
-            const settings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || '{}');
-            const badge = document.getElementById('cloud-status-badge');
-            const dot = document.getElementById('cloud-status-dot');
-            const textFull = document.getElementById('cloud-status-text');
-            const textShort = document.getElementById('cloud-status-short');
-
-            if (settings.webhookUrl && settings.webhookUrl.startsWith('http')) {
-                badge.className = 'cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition hover:bg-emerald-500/25';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                if (textFull) textFull.textContent = 'Google Sheets Online';
-                if (textShort) textShort.textContent = 'Online';
-            } else {
-                badge.className = 'cursor-pointer flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-bold transition hover:bg-amber-500/20';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                if (textFull) textFull.textContent = 'Offline Local Mode';
-                if (textShort) textShort.textContent = 'Local';
-            }
-        }
-
-        function saveSettings() {
-            const apiKey = document.getElementById('custom-api-key').value.trim();
-            const webhookUrl = document.getElementById('gas-webhook-url').value.trim();
-            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ apiKey, webhookUrl }));
-            updateCloudConnectionUI();
-            closeModal('settings-modal');
-            showToast('Pengaturan API & Cloud berhasil disimpan.', 'success');
-            if (webhookUrl) {
-                syncFromGoogleSheets(true);
-            }
-        }
-
-        async function testGeminiConnection() {
-            const btn = document.getElementById('test-api-btn');
-            const resBox = document.getElementById('settings-test-result');
-            const keyVal = document.getElementById('custom-api-key').value.trim() || envApiKey;
-
-            if (!keyVal) {
-                resBox.classList.remove('hidden');
-                resBox.className = 'rounded-xl p-2.5 bg-rose-950/80 border border-rose-500/40 text-[11px] text-rose-200';
-                resBox.textContent = 'API Key masih kosong. Masukkan Gemini API Key terlebih dahulu.';
-                return;
-            }
-
-            const origHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menguji...</span>`;
-            lucide.createIcons({ root: btn });
-
-            resBox.classList.remove('hidden');
-            resBox.className = 'rounded-xl p-2.5 bg-industrial-950 border border-slate-700 text-[11px] text-water-300';
-            resBox.textContent = `Menghubungi model ${GEMINI_MODEL}...`;
-
-            try {
-                const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${keyVal}`;
-                const data = await fetchGeminiWithAutoRetry(
-                    testUrl,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: 'Balas hanya dengan kata: OK' }] }]
-                        })
-                    },
-                    2,
-                    (remSec, code, att, max) => {
-                        resBox.textContent = `Rate limit (${code}). Mencoba ulang dalam ${remSec} detik (${att}/${max})...`;
-                    }
-                );
-                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
-                resBox.className = 'rounded-xl p-2.5 bg-emerald-950/80 border border-emerald-500/40 text-[11px] text-emerald-200';
-                resBox.textContent = `Koneksi sukses! Model ${GEMINI_MODEL} aktif (Respons: ${reply.trim()}).`;
-            } catch (err) {
-                resBox.className = 'rounded-xl p-2.5 bg-rose-950/80 border border-rose-500/40 text-[11px] text-rose-200';
-                resBox.textContent = `Gagal terhubung: ${err.message}`;
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = origHtml;
-                lucide.createIcons({ root: btn });
-            }
-        }
-
-        async function simulateRateLimitRetry() {
-            closeModal('settings-modal');
-            const overlay = document.getElementById('ai-scanning-overlay');
-            const retryBanner = document.getElementById('ai-retry-banner');
-            const statusTitle = document.getElementById('ai-scan-status-title');
-
-            overlay.classList.remove('hidden');
-            retryBanner.classList.remove('hidden');
-
-            await sleepWithCountdown(4000, 429, 1, 3, (remainingSec, statusCode, attemptNum, maxRetries) => {
-                statusTitle.textContent = `MENUNGGU RETRY (${attemptNum}/${maxRetries})...`;
-                retryBanner.textContent = `Batas rate limit tercapai (${statusCode}). Mencoba ulang otomatis dalam ${remainingSec} detik (Percobaan ${attemptNum}/${maxRetries})...`;
-            });
-
-            overlay.classList.add('hidden');
-            retryBanner.classList.add('hidden');
-            showToast('Simulasi auto-retry rate limit (429) selesai!', 'success');
-        }
-
-        // =========================================================================
-        // 10. CHART.JS ANALYTICS ENGINE
-        // =========================================================================
-        function parseLogDateObject(item) {
-            // Prioritaskan format DD/MM/YYYY dari field item.date
-            if (item.date && item.date.includes('/')) {
-                const [dd, mm, yyyy] = item.date.split('/');
-                if (dd && mm && yyyy) {
-                    return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-                }
-            }
-            return new Date(item.timestamp || Date.now());
-        }
-
-        function updateAnalyticsCharts() {
-            const monthFilter = document.getElementById('chart-month-filter').value || new Date().toISOString().slice(0, 7);
-            const [yearStr, monthStr] = monthFilter.split('-');
-            const yearNum = parseInt(yearStr, 10);
-            const monthNum = parseInt(monthStr, 10);
-            const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
-
-            const unitFilter = document.getElementById('chart-unit-filter').value;
-            const units = ['Kitchen 1', 'Kitchen 2', 'Kitchen 3', 'Kitchen 4', 'Kitchen 5'];
-            const unitColors = {
-                'Kitchen 1': '#38BDF8', // Sky Blue
-                'Kitchen 2': '#34D399', // Emerald
-                'Kitchen 3': '#FBBF24', // Amber
-                'Kitchen 4': '#A78BFA', // Violet
-                'Kitchen 5': '#F472B6'  // Pink
-            };
-
-            // Siapkan array seluruh tanggal dalam bulan terpilih
-            const dateLabels = [];
-            const dateKeys = [];
-
-            for (let day = 1; day <= daysInMonth; day++) {
-                const dd = String(day).padStart(2, '0');
-                const mm = String(monthNum).padStart(2, '0');
-                dateKeys.push(`${dd}/${mm}/${yearNum}`);
-                dateLabels.push(`${dd}/${mm}`);
-            }
-
-            // Filter log dalam bulan terpilih
-            const validDateSet = new Set(dateKeys);
-            const logsInWindow = meterLogs.filter(item => {
-                const dObj = parseLogDateObject(item);
-                const key = `${String(dObj.getDate()).padStart(2, '0')}/${String(dObj.getMonth() + 1).padStart(2, '0')}/${dObj.getFullYear()}`;
-                const matchDate = validDateSet.has(key);
-                const matchUnit = unitFilter === 'ALL' || item.location === unitFilter;
-                return matchDate && matchUnit && Number(item.usage) >= 0;
-            });
-
-            // Hitung jumlah hari aktif yang memiliki pencatatan (atau hari berjalan jika bulan ini)
-            const now = new Date();
-            const isCurrentMonth = now.getFullYear() === yearNum && (now.getMonth() + 1) === monthNum;
-            const activeDaysDivider = isCurrentMonth ? Math.max(1, now.getDate()) : daysInMonth;
-
-            // Hitung KPI
-            const totalUsage = logsInWindow.reduce((sum, item) => sum + (Number(item.usage) || 0), 0);
-            const avgDaily = totalUsage / activeDaysDivider;
-            const unitTotals = { 'Kitchen 1': 0, 'Kitchen 2': 0, 'Kitchen 3': 0, 'Kitchen 4': 0, 'Kitchen 5': 0 };
-
-            logsInWindow.forEach(item => {
-                if (unitTotals[item.location] !== undefined) {
-                    unitTotals[item.location] += Number(item.usage) || 0;
-                }
-            });
-
-            let topUnit = '-';
-            let maxVal = 0;
-            Object.entries(unitTotals).forEach(([u, val]) => {
-                if (val > maxVal) {
-                    maxVal = val;
-                    topUnit = `${u} (${val.toFixed(1)} m³)`;
-                }
-            });
-
-            document.getElementById('kpi-total-usage').textContent = `${totalUsage.toFixed(3)} m³`;
-            document.getElementById('kpi-avg-usage').textContent = `${avgDaily.toFixed(3)} m³`;
-            document.getElementById('kpi-top-unit').textContent = topUnit;
-            document.getElementById('kpi-log-count').textContent = logsInWindow.length;
-
-            // Siapkan Dataset Grafik 1: Tren Harian
-            const activeUnits = unitFilter === 'ALL' ? units : [unitFilter];
-            const trendDatasets = activeUnits.map(unit => {
-                const dailyData = dateKeys.map(dKey => {
-                    return logsInWindow
-                        .filter(item => item.location === unit && item.date === dKey)
-                        .reduce((sum, item) => sum + (Number(item.usage) || 0), 0);
-                });
-
-                return {
-                    label: unit,
-                    data: dailyData,
-                    borderColor: unitColors[unit],
-                    backgroundColor: unitColors[unit] + '33',
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    fill: activeUnits.length === 1,
-                    pointRadius: 3.5,
-                    pointHoverRadius: 6
-                };
-            });
-
-            const ctxTrend = document.getElementById('dailyTrendChart').getContext('2d');
-            if (dailyTrendChartInstance) dailyTrendChartInstance.destroy();
-            dailyTrendChartInstance = new Chart(ctxTrend, {
-                type: 'line',
-                data: {
-                    labels: dateLabels,
-                    datasets: trendDatasets
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: {
-                            labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11, weight: '600' }, boxWidth: 12 }
-                        },
-                        tooltip: {
-                            backgroundColor: '#0B1324',
-                            titleColor: '#F8FAFC',
-                            bodyColor: '#38BDF8',
-                            borderColor: '#1E2F52',
-                            borderWidth: 1
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: 'rgba(148, 163, 184, 0.08)' },
-                            ticks: { color: '#94A3B8', font: { size: 10 } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(148, 163, 184, 0.08)' },
-                            ticks: { color: '#94A3B8', font: { size: 10 } }
-                        }
-                    }
-                }
-            });
-
-            // Siapkan Dataset Grafik 2: Perbandingan Total Antar Unit Kitchen 1 - 5
-            const ctxComp = document.getElementById('unitComparisonChart').getContext('2d');
-            if (unitComparisonChartInstance) unitComparisonChartInstance.destroy();
-            unitComparisonChartInstance = new Chart(ctxComp, {
-                type: 'bar',
-                data: {
-                    labels: units,
-                    datasets: [{
-                        label: 'Total Pemakaian (m³)',
-                        data: units.map(u => parseFloat(unitTotals[u].toFixed(3))),
-                        backgroundColor: units.map(u => unitColors[u] + 'CC'),
-                        borderColor: units.map(u => unitColors[u]),
-                        borderWidth: 1.5,
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0B1324',
-                            titleColor: '#F8FAFC',
-                            bodyColor: '#34D399',
-                            borderColor: '#1E2F52',
-                            borderWidth: 1
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#CBD5E1', font: { size: 11, weight: '600' } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(148, 163, 184, 0.08)' },
-                            ticks: { color: '#94A3B8', font: { size: 10 } }
-                        }
-                    }
-                }
-            });
-        }
-
-        function copyGasCode() {
-            const codeText = document.getElementById('gas-code-block').innerText;
-            const textarea = document.createElement('textarea');
-            textarea.value = codeText;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Kode Google Apps Script (Code.gs) berhasil disalin!', 'success');
-            } catch (err) {
-                showToast('Gagal menyalin kode.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-    </script>
-</body>
-</html>
+function doGet() {
+  const sh = getOrCreateLogSheet();
+  const lastRow = sh.getLastRow();
+  const records = [];
+  if (lastRow > 1) {
+    const startRow = Math.max(2, lastRow - 299);
+    const rows = sh.getRange(startRow, 1, lastRow - startRow + 1, 12).getValues();
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const r = rows[i];
+      records.push({
+        id: String(r[0]), timestamp: r[1] instanceof Date ? r[1].toISOString() : new Date().to
